@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mis Finanzas · Nómina y Presupuesto</title>
+
+  <!-- Configuración PWA / App Móvil (Android & iOS) -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mis Finanzas" />
+
+  <!-- Ícono SVG embebido para la pantalla de inicio -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='44' y='44' width='424' height='424' rx='84' fill='%232563eb'/%3E%3Ctext x='256' y='328' font-family='Arial,sans-serif' font-size='260' font-weight='800' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='44' y='44' width='424' height='424' rx='84' fill='%232563eb'/%3E%3Ctext x='256' y='328' font-family='Arial,sans-serif' font-size='260' font-weight='800' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E" />
+
+  <!-- Manifiesto PWA embebido -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Mis Finanzas · Nómina y Presupuesto","short_name":"Mis Finanzas","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","orientation":"portrait","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%230f172a%27/%3E%3Crect x=%2744%27 y=%2744%27 width=%27424%27 height=%27424%27 rx=%2784%27 fill=%27%232563eb%27/%3E%3Ctext x=%27256%27 y=%27328%27 font-family=%27Arial,sans-serif%27 font-size=%27260%27 font-weight=%27800%27 text-anchor=%27middle%27 fill=%27white%27%3E$%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}' />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* Evita zoom automático en iOS al enfocar inputs */
+    @media screen and (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR TIPO APP MÓVIL                                         -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800 safe-top">
+    <div class="max-w-5xl mx-auto px-4 pb-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Marca -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white shadow-inner shrink-0 text-lg">
+            $
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">Mis Finanzas</h1>
+            <p class="text-[11px] text-slate-400 truncate">Nómina · Presupuesto · Deudas</p>
+          </div>
+        </div>
+
+        <!-- Selector rápido de plantilla + Botón Menú / Opciones -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center bg-slate-800 rounded-xl border border-slate-700 pl-2.5 pr-1 py-1 max-w-[165px] sm:max-w-[240px]">
+            <select id="templateSelector" onchange="switchTemplate(this.value)" class="bg-slate-800 text-xs font-bold text-white focus:outline-none cursor-pointer truncate w-full"></select>
+          </div>
+          <button type="button" onclick="openNewTemplateModal()" title="Nuevo mes / plantilla" class="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold flex items-center justify-center transition shrink-0">
+            +
+          </button>
+          <button type="button" onclick="openOptionsModal()" title="Opciones, Respaldo e Instalación" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 flex items-center justify-center transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación de Pestañas en Escritorio / Tablet (oculta en móvil porque usa barra inferior) -->
+      <nav class="hidden md:grid grid-cols-4 gap-1.5 bg-slate-800/80 p-1 rounded-xl border border-slate-700/80">
+        <button type="button" data-tab-btn-desktop="budget" onclick="switchTab('budget')" class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
+          <span>Presupuesto</span>
+        </button>
+        <button type="button" data-tab-btn-desktop="expenses" onclick="switchTab('expenses')" class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
+          <span>Gastos del Mes</span>
+        </button>
+        <button type="button" data-tab-btn-desktop="debts" onclick="switchTab('debts')" class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
+          <span>Deudas y Cuotas</span>
+        </button>
+        <button type="button" data-tab-btn-desktop="payroll" onclick="switchTab('payroll')" class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
+          <span>Nómina y Recargos</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast / Notificación flotante -->
+  <div id="toast" class="fixed top-20 md:top-auto md:bottom-6 right-4 left-4 md:left-auto z-50 transform -translate-y-6 md:translate-y-16 opacity-0 transition-all duration-300 pointer-events-none flex justify-center md:justify-end">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 max-w-sm">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMsg">Cambios guardados</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL (VISTAS POR PESTAÑA)                              -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 pb-28 md:pb-10">
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 1: PRESUPUESTO                                              -->
+    <!-- =================================================================== -->
+    <section id="panel_budget" class="tab-panel space-y-4">
+      <!-- Tarjeta Hero estilo App Bancaria -->
+      <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Saldo libre planeado</span>
+            <p id="kpiFreeBalance" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-400 mt-0.5">$368.502</p>
+            <p id="plannerTitle" class="text-xs text-slate-400 mt-1 truncate">Planificador de Gastos y Deudas (Ciclo Enero)</p>
+          </div>
+          <div class="bg-slate-800 px-3 py-2 rounded-2xl border border-slate-700 text-center shrink-0">
+            <span class="block text-[10px] font-semibold text-slate-400 uppercase">Margen</span>
+            <span id="kpiFreeRatio" class="text-lg font-extrabold text-white">13%</span>
+          </div>
+        </div>
+
+        <!-- Sueldo Neto Editable + Total Asignado -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-800">
+          <div>
+            <label for="plannerIncomeInput" class="block text-[11px] font-semibold text-slate-400 mb-1">Sueldo neto del mes (COP)</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-sm font-bold text-slate-400">$</span>
+              <input type="number" inputmode="numeric" id="plannerIncomeInput" value="2745457" step="10000" oninput="handleManualIncomeChange()" class="w-full pl-8 pr-3 py-2.5 text-base font-extrabold text-white bg-slate-800 border border-slate-700 rounded-xl focus:outline-none focus:border-blue-500 transition" />
+            </div>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60 flex items-center justify-between sm:flex-col sm:items-start sm:justify-center">
+            <span class="text-[11px] font-semibold text-slate-400">Presupuesto asignado</span>
+            <div class="flex items-baseline gap-2">
+              <span id="kpiTotalExpenses" class="text-lg sm:text-xl font-extrabold text-white">$2.376.955</span>
+              <span id="totalPctAllocated" class="text-[11px] font-semibold text-blue-300">87%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra Proporcional -->
+        <div class="space-y-2">
+          <div id="stackedBarContainer" class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden flex"></div>
+          <div id="stackedBarLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300"></div>
+        </div>
+      </div>
+
+      <!-- Encabezado de Categorías -->
+      <div class="flex items-center justify-between px-1 pt-1">
+        <h2 class="text-sm font-extrabold text-slate-800">Rubros del mes</h2>
+        <button type="button" onclick="openNewCategoryModal()" class="px-3 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white transition">
+          + Categoría
+        </button>
+      </div>
+
+      <!-- Contenedor de Categorías -->
+      <div id="categoriesContainer" class="space-y-3.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 2: GASTOS REALES DEL MES (USO DIARIO EN CELULAR)            -->
+    <!-- =================================================================== -->
+    <section id="panel_expenses" class="tab-panel hidden space-y-4">
+      <!-- Tarjeta Hero de Liquidez Real en Mano -->
+      <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Dinero real disponible en mano</span>
+            <p id="expCashRemainingDisplay" class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-0.5">$2.745.457</p>
+          </div>
+          <button type="button" onclick="clearMonthExpenses()" class="px-3 py-1.5 text-[11px] font-semibold rounded-xl bg-slate-800 hover:bg-rose-900/70 text-slate-300 hover:text-rose-100 border border-slate-700 transition">
+            Limpiar mes
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800">
+          <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/70">
+            <span class="text-[11px] text-slate-400 block">Gastado de mi sueldo</span>
+            <span id="expCashSpentDisplay" class="text-lg font-extrabold text-white">$0</span>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/70">
+            <span class="text-[11px] text-slate-400 block">Cargado a deudas (+)</span>
+            <span id="expDebtAddedDisplay" class="text-lg font-extrabold text-rose-400">+$0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario Rápido de Registro de Gastos -->
+      <form id="expenseForm" onsubmit="addRealExpense(event)" class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">Registrar gasto o movimiento</h2>
+          <span class="text-[11px] font-semibold text-blue-600">Actualiza saldo o deuda</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">¿En qué gastaste?</label>
+            <input type="text" id="expDesc" required placeholder="Ej. Mercado, TransmiPass, Cuota U..." class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div class="grid grid-cols-2 sm:col-span-6 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Valor (COP)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+                <input type="number" inputmode="numeric" id="expAmount" required min="1" step="100" placeholder="50000" class="w-full pl-7 pr-3 py-2.5 text-sm font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+              <input type="date" id="expDate" required class="w-full px-2.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">¿Cómo lo pagaste?</label>
+            <select id="expFundingType" onchange="toggleExpenseLinkSelect()" class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500">
+              <option value="cash">Sale de mi sueldo (Efectivo / Cuenta)</option>
+              <option value="debt">Aumenta una deuda (TC Novia / TC Propia)</option>
+            </select>
+          </div>
+
+          <div id="expBudgetWrap">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Vincular a rubro del presupuesto</label>
+            <select id="expTargetBudgetItem" class="w-full px-3 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500"></select>
+          </div>
+
+          <div id="expDebtWrap" class="hidden">
+            <label class="block text-xs font-semibold text-rose-700 mb-1">¿Qué deuda aumenta?</label>
+            <select id="expTargetDebt" class="w-full px-3 py-2.5 text-sm font-semibold bg-rose-50 text-rose-900 border border-rose-300 rounded-xl focus:outline-none focus:border-rose-500"></select>
+          </div>
+        </div>
+
+        <p id="expFundingHelper" class="text-[11px] text-slate-500 leading-snug">
+          Descuenta de tu dinero real disponible en mano y suma al consumo del rubro elegido.
+        </p>
+
+        <button type="submit" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition">
+          + Registrar movimiento
+        </button>
+      </form>
+
+      <!-- Historial de Movimientos -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-extrabold text-slate-800">Movimientos del mes</h3>
+          <span id="expCountLabel" class="text-xs font-semibold text-slate-500">0 registros</span>
+        </div>
+        <div id="expensesListContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 3: DEUDAS, CUOTAS Y PROYECCIÓN MES A MES                    -->
+    <!-- =================================================================== -->
+    <section id="panel_debts" class="tab-panel hidden space-y-4">
+      <!-- Tarjeta Hero de Deudas -->
+      <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Saldo restante al cerrar mes</span>
+            <p id="totalDebtRemainingDisplay" class="text-3xl sm:text-4xl font-extrabold text-amber-400 mt-0.5">$1.715.000</p>
+          </div>
+          <button type="button" onclick="openDebtModal()" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 transition shrink-0">
+            + Deuda
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800">
+          <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/70">
+            <span class="text-[11px] text-slate-400 block">Deuda total vigente</span>
+            <span id="totalDebtInitialDisplay" class="text-lg font-extrabold text-white">$2.990.755</span>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/70">
+            <span class="text-[11px] text-slate-400 block">Pagos + abonos mes</span>
+            <span id="totalDebtPaymentDisplay" class="text-lg font-extrabold text-emerald-400">-$1.275.755</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Tarjetas de Deudas -->
+      <div id="debtsListContainer" class="space-y-4"></div>
+
+      <!-- Nota de ayuda -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 leading-relaxed">
+        <strong>Tip:</strong> Define el <strong>Total base</strong> y el <strong>N° de cuotas</strong> para calcular tu cuota mensual. Si agregas un <strong>Abono extra</strong>, despliega la tabla para ver en cuánto bajan tus cuotas futuras.
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 4: NÓMINA, RECARGOS NOCTURNOS E HISTORIAL                   -->
+    <!-- =================================================================== -->
+    <section id="panel_payroll" class="tab-panel hidden space-y-4">
+      <!-- Hero Nómina -->
+      <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-400">Sueldo neto estimado</span>
+            <p id="netSalaryDisplay" class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-0.5">$2.745.457</p>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-800 px-3 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-200 select-none">
+            <input type="checkbox" id="autoSyncToggle" checked onchange="handlePayrollChange()" class="rounded border-slate-600 text-blue-500 focus:ring-blue-500 w-4 h-4" />
+            <span>Auto-sincronizar</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center text-xs">
+          <div class="bg-slate-800/60 rounded-xl p-2">
+            <span class="text-slate-400 block text-[10px]">Bruto</span>
+            <span id="grossPayDisplay" class="font-bold text-white">$2.945.062</span>
+          </div>
+          <div class="bg-slate-800/60 rounded-xl p-2">
+            <span class="text-slate-400 block text-[10px]">Recargos</span>
+            <span id="totalSurchargesDisplay" class="font-bold text-blue-300">+$310.062</span>
+          </div>
+          <div class="bg-slate-800/60 rounded-xl p-2">
+            <span class="text-slate-400 block text-[10px]">Ley (8%)</span>
+            <span id="deductionsDisplay" class="font-bold text-rose-300">-$199.605</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="pushNetToPlanner(true)" class="py-2.5 px-3 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white transition">
+            Enviar al presupuesto
+          </button>
+          <button type="button" onclick="openSavePayrollModal()" class="py-2.5 px-3 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white transition">
+            Guardar en historial
+          </button>
+        </div>
+      </div>
+
+      <!-- Accesos Rápidos de Turnos -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Accesos rápidos de turnos</h2>
+          <button type="button" onclick="resetHours()" class="text-xs font-bold text-rose-600 hover:text-rose-800">
+            Reiniciar horas
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="addNightShiftWeek()" class="p-3.5 text-left rounded-2xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] text-indigo-900 border border-indigo-200 transition">
+            <span class="block text-xs font-extrabold">+ 1 Semana Turno Nocturno</span>
+            <span class="text-[11px] text-indigo-600">Dom 10pm–Sáb 5am (+40h ord / +2h dom)</span>
+          </button>
+          <button type="button" onclick="addHolidayDayShift()" class="p-3.5 text-left rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-950 border border-amber-200 transition">
+            <span class="block text-xs font-extrabold">+ 1 Festivo Diurno (7h)</span>
+            <span class="text-[11px] text-amber-700">Turno 7:00 a.m. a 2:00 p.m.</span>
+          </button>
+        </div>
+
+        <!-- Entradas de Horas con botones cómodos para celular -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <!-- Recargo Nocturno Ordinario -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-800">Nocturno Ordinario</span>
+                <span id="badgeNightPct" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">+35%</span>
+              </div>
+              <span id="nightTotalRow" class="text-xs font-extrabold text-slate-900">$145.667</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepInput('hoursNight', -1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">−</button>
+              <div class="relative flex-1">
+                <input type="number" inputmode="numeric" id="hoursNight" value="40" min="0" step="1" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">hrs</span>
+              </div>
+              <button type="button" onclick="stepInput('hoursNight', 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">+</button>
+            </div>
+          </div>
+
+          <!-- Recargo Nocturno Dominical -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-800">Nocturno Dominical</span>
+                <span id="badgeSundayNightPct" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 text-violet-700">+125%</span>
+              </div>
+              <span id="sundayNightTotalRow" class="text-xs font-extrabold text-slate-900">$26.012</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepInput('hoursSundayNight', -1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">−</button>
+              <div class="relative flex-1">
+                <input type="number" inputmode="numeric" id="hoursSundayNight" value="2" min="0" step="1" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">hrs</span>
+              </div>
+              <button type="button" onclick="stepInput('hoursSundayNight', 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">+</button>
+            </div>
+          </div>
+
+          <!-- Festivo Diurno -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-800">Festivo Diurno</span>
+                <span id="badgeSundayDayPct" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">1.90x</span>
+              </div>
+              <span id="sundayDayTotalRow" class="text-xs font-extrabold text-slate-900">$138.383</span>
+            </div>
+            <select id="holidayPayMode" onchange="handlePayrollChange()" class="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+              <option value="full">Pago completo (Hora + Recargo)</option>
+              <option value="surcharge">Solo recargo adicional</option>
+            </select>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepInput('hoursSundayDay', -1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">−</button>
+              <div class="relative flex-1">
+                <input type="number" inputmode="numeric" id="hoursSundayDay" value="7" min="0" step="1" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">hrs</span>
+              </div>
+              <button type="button" onclick="stepInput('hoursSundayDay', 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">+</button>
+            </div>
+          </div>
+
+          <!-- Otros recargos / horas extra -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-2">
+            <label for="extraSurchargeCop" class="text-xs font-bold text-slate-800">Otros recargos / horas extra (COP)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+              <input type="number" inputmode="numeric" id="extraSurchargeCop" value="0" min="0" step="5000" oninput="handlePayrollChange()" class="w-full h-11 pl-8 pr-3 text-right text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+            </div>
+            <p class="text-[11px] text-slate-500">Suma comisiones, bonos ocasionales o extras manuales.</p>
+          </div>
+        </div>
+
+        <!-- Tarifas por Hora -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center text-[11px]">
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-slate-500 block">Hora ordinaria</span>
+            <span id="hourlyRateDisplay" class="font-extrabold text-slate-900">$10.405</span>
+          </div>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-slate-500 block">Rec. nocturno</span>
+            <span id="nightRateDisplay" class="font-extrabold text-blue-700">$3.642/h</span>
+          </div>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-slate-500 block">Festivo diurno</span>
+            <span id="holidayDayRateDisplay" class="font-extrabold text-amber-700">$19.769/h</span>
+          </div>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-slate-500 block">Dom. nocturno</span>
+            <span id="sundayNightRateDisplay" class="font-extrabold text-violet-700">$13.006/h</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuración Base Salarial (Desplegable) -->
+      <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+        <button type="button" onclick="toggleConfigDrawer()" class="w-full px-5 py-4 bg-white hover:bg-slate-50 flex items-center justify-between text-left transition">
+          <div>
+            <span class="text-sm font-extrabold text-slate-900 block">Configuración Base Salarial</span>
+            <span class="text-xs text-slate-500">Modifica básico, auxilio, bono y porcentajes cuando suban</span>
+          </div>
+          <span id="configChevron" class="text-slate-500 font-bold text-base transition-transform" style="transform: rotate(-90deg);">▾</span>
+        </button>
+
+        <div id="baseConfigPanel" class="hidden p-5 pt-2 border-t border-slate-100 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Salario básico (COP)</label>
+              <input type="number" inputmode="numeric" id="baseSalary" value="2185000" min="0" step="10000" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Auxilio de transporte (COP)</label>
+              <input type="number" inputmode="numeric" id="transportAllowance" value="250000" min="0" step="5000" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Bono mensual (COP)</label>
+              <input type="number" inputmode="numeric" id="monthlyBonus" value="200000" min="0" step="5000" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Horas base al mes</label>
+              <input type="number" inputmode="numeric" id="monthlyHours" value="210" min="1" step="1" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">% Nocturno</label>
+              <input type="number" inputmode="numeric" id="pctNight" value="35" min="0" step="1" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">% Festivo</label>
+              <input type="number" inputmode="numeric" id="pctSundayDay" value="90" min="0" step="1" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">% Dom. Noct.</label>
+              <input type="number" inputmode="numeric" id="pctSundayNight" value="125" min="0" step="1" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">% Descuento Salud</label>
+              <input type="number" inputmode="decimal" id="pctHealth" value="4" min="0" step="0.5" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">% Descuento Pensión</label>
+              <input type="number" inputmode="decimal" id="pctPension" value="4" min="0" step="0.5" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 pt-1 text-xs font-medium text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="bonusInIbc" onchange="handlePayrollChange()" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>Incluir bono mensual en la base (IBC) de salud y pensión</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Historial de Sueldos Ganados -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Historial de Sueldos</h3>
+            <p class="text-[11px] text-slate-500">Control de lo ganado cada mes</p>
+          </div>
+          <button type="button" onclick="openSavePayrollModal()" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition">
+            + Guardar actual
+          </button>
+        </div>
+        <div id="payrollHistoryList" class="p-4 space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (SOLO MÓVIL < md)                   -->
+  <!-- ===================================================================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] safe-bottom">
+    <div class="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
+      <button type="button" data-tab-btn="budget" onclick="switchTab('budget')" class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+        </svg>
+        <span>Presupuesto</span>
+      </button>
+
+      <button type="button" data-tab-btn="expenses" onclick="switchTab('expenses')" class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+        </svg>
+        <span>Gastos</span>
+      </button>
+
+      <button type="button" data-tab-btn="debts" onclick="switchTab('debts')" class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+        </svg>
+        <span>Deudas</span>
+      </button>
+
+      <button type="button" data-tab-btn="payroll" onclick="switchTab('payroll')" class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Nómina</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES ESTILO HOJA INFERIOR (BOTTOM SHEET EN MÓVIL / MODAL EN PC)    -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal Menú de Opciones, Respaldo e Instalación en Celular -->
+  <div id="optionsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto safe-bottom">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Opciones y Respaldo</h3>
+        <button type="button" onclick="closeOptionsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" onclick="exportJSON(); closeOptionsModal();" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm text-left flex items-center justify-between transition">
+          <span>Descargar respaldo de datos (.json)</span>
+          <span class="text-xs text-slate-500">Exportar</span>
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm flex items-center justify-between cursor-pointer transition">
+          <span>Restaurar respaldo desde archivo</span>
+          <span class="text-xs text-blue-600">Importar</span>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event); closeOptionsModal();" />
+        </label>
+
+        <button type="button" id="btnDeleteTemplate" onclick="deleteCurrentTemplate(); closeOptionsModal();" class="w-full py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm text-left flex items-center justify-between transition">
+          <span>Eliminar plantilla del mes actual</span>
+          <span class="text-xs">✕</span>
+        </button>
+      </div>
+
+      <!-- Mini guía de instalación como App -->
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2 text-xs text-blue-950">
+        <p class="font-extrabold text-blue-900">¿Cómo ponerla como App en tu celular?</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-blue-900/90 leading-relaxed">
+          <li>Sube este archivo <strong>finanzas_personales.html</strong> gratis (renombrado a <code>index.html</code>) en <strong>app.netlify.com/drop</strong> o <strong>GitHub Pages</strong> para tener tu enlace privado.</li>
+          <li><strong>En Android (Chrome):</strong> Abre el enlace → toca los 3 puntos (⋮) → <em>"Agregar a la pantalla principal"</em> o <em>"Instalar app"</em>.</li>
+          <li><strong>En iPhone (Safari):</strong> Abre el enlace → toca Compartir (↑) → <em>"Agregar a inicio"</em>.</li>
+        </ol>
+        <p class="text-[11px] text-blue-700 pt-1">Tus datos se guardan localmente en tu teléfono (usa Exportar cada mes si quieres una copia de seguridad).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Agregar / Editar Rubro -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 safe-bottom">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="itemModalTitle" class="text-base font-extrabold text-slate-900">Agregar nuevo rubro</h3>
+        <button type="button" onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del rubro o cuota</label>
+          <input type="text" id="modalItemLabel" placeholder="Ej. Mercado mensual / Servicios" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Valor presupuestado (COP)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+            <input type="number" inputmode="numeric" id="modalItemValue" value="100000" min="0" step="1000" class="w-full pl-8 pr-3.5 py-2.5 text-sm font-extrabold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeItemModal()" class="py-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+        <button type="button" onclick="confirmItemModal()" class="py-3 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition">Guardar rubro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nueva Plantilla Mensual -->
+  <div id="templateModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 safe-bottom">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Nueva plantilla mensual</h3>
+        <button type="button" onclick="closeTemplateModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del mes o ciclo</label>
+          <input type="text" id="modalTemplateName" placeholder="Ej. Febrero (Cuota U 2/6)" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">¿Cómo iniciar este mes?</label>
+          <select id="modalTemplateSource" class="w-full px-3 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+            <option value="clone_next">Clonar actual y descontar 1 cuota de deudas</option>
+            <option value="clone_exact">Clonar actual exactamente igual</option>
+            <option value="blank">Empezar desde cero (solo básicos)</option>
+          </select>
+          <p class="text-[11px] text-slate-500 mt-1.5">Descontar 1 cuota actualiza automáticamente tus saldos y cuotas restantes para el mes siguiente.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeTemplateModal()" class="py-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+        <button type="button" onclick="confirmTemplateModal()" class="py-3 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition">Crear mes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Guardar Registro de Sueldo -->
+  <div id="payrollRecordModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 safe-bottom">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Guardar sueldo del mes</h3>
+        <button type="button" onclick="closeSavePayrollModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mes o periodo</label>
+          <input type="text" id="modalPayrollMonthLabel" placeholder="Ej. Enero 2027" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nota opcional</label>
+          <input type="text" id="modalPayrollNote" placeholder="Ej. 1 semana nocturna + 1 festivo" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeSavePayrollModal()" class="py-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+        <button type="button" onclick="confirmSavePayrollModal()" class="py-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Agregar / Editar Deuda -->
+  <div id="debtModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto safe-bottom">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="debtModalTitle" class="text-base font-extrabold text-slate-900">Registrar nueva deuda</h3>
+        <button type="button" onclick="closeDebtModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la deuda</label>
+          <input type="text" id="modalDebtName" placeholder="Ej. Tarjeta Novia" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Total deuda base</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
+              <input type="number" inputmode="numeric" id="modalDebtTotal" value="500000" min="0" step="5000" class="w-full pl-7 pr-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">N° de cuotas</label>
+            <input type="number" inputmode="numeric" id="modalDebtInstallments" value="4" min="1" max="120" step="1" class="w-full px-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Abono extra opcional este mes</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
+            <input type="number" inputmode="numeric" id="modalDebtExtra" value="0" min="0" step="5000" class="w-full pl-7 pr-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Rubro vinculado en presupuesto</label>
+          <select id="modalDebtLinkedItem" class="w-full px-3 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500"></select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeDebtModal()" class="py-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+        <button type="button" onclick="confirmDebtModal()" class="py-3 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition">Guardar deuda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nueva Categoría -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 safe-bottom">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Nueva categoría</h3>
+        <button type="button" onclick="closeCategoryModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la categoría</label>
+          <input type="text" id="modalCatName" placeholder="Ej. Servicios, Ahorro, Universidad" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Color identificador</label>
+          <div class="flex items-center gap-3.5">
+            <label class="cursor-pointer"><input type="radio" name="catColor" value="#3b82f6" checked class="sr-only peer" /><span class="w-8 h-8 rounded-full bg-blue-500 block ring-2 ring-offset-2 ring-transparent peer-checked:ring-slate-900"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="catColor" value="#10b981" class="sr-only peer" /><span class="w-8 h-8 rounded-full bg-emerald-500 block ring-2 ring-offset-2 ring-transparent peer-checked:ring-slate-900"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="catColor" value="#f59e0b" class="sr-only peer" /><span class="w-8 h-8 rounded-full bg-amber-500 block ring-2 ring-offset-2 ring-transparent peer-checked:ring-slate-900"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="catColor" value="#8b5cf6" class="sr-only peer" /><span class="w-8 h-8 rounded-full bg-violet-500 block ring-2 ring-offset-2 ring-transparent peer-checked:ring-slate-900"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="catColor" value="#ec4899" class="sr-only peer" /><span class="w-8 h-8 rounded-full bg-pink-500 block ring-2 ring-offset-2 ring-transparent peer-checked:ring-slate-900"></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeCategoryModal()" class="py-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+        <button type="button" onclick="confirmCategoryModal()" class="py-3 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES Y NAVEGACIÓN DE PESTAÑAS MÓVIL / ESCRITORIO
+    // =========================================================================
+    const STORAGE_KEY = 'finanzas_personales_state_v6';
+    let activeTab = 'budget';
+
+    function formatCOP(value) {
+      const num = Math.round(Number(value) || 0);
+      const sign = num < 0 ? '-' : '';
+      return sign + '$' + Math.abs(num).toLocaleString('es-CO');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function showToast(message, isWarning = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMsg');
+      msg.textContent = message;
+      icon.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isWarning ? 'bg-amber-400' : 'bg-emerald-400'}`;
+      toast.classList.remove('-translate-y-6', 'md:translate-y-16', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('-translate-y-6', 'md:translate-y-16', 'opacity-0');
+      }, 2600);
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `panel_${tabName}`);
+      });
+
+      // Estilos barra inferior móvil
+      document.querySelectorAll('[data-tab-btn]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-tab-btn') === tabName;
+        btn.className = `flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition ${
+          isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600'
+        }`;
+      });
+
+      // Estilos barra superior escritorio
+      document.querySelectorAll('[data-tab-btn-desktop]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-tab-btn-desktop') === tabName;
+        btn.className = `py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 ${
+          isActive
+            ? 'bg-blue-600 text-white shadow-sm'
+            : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
+        }`;
+      });
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openOptionsModal() {
+      document.getElementById('optionsModal').classList.remove('hidden');
+    }
+
+    function closeOptionsModal() {
+      document.getElementById('optionsModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // ESTADO INICIAL Y PLANTILLAS (COMPATIBLE 100% CON V6)
+    // =========================================================================
+    function createDefaultPayroll() {
+      return {
+        baseSalary: 2185000,
+        transportAllowance: 250000,
+        monthlyBonus: 200000,
+        monthlyHours: 210,
+        pctNight: 35,
+        pctSundayDay: 90,
+        pctSundayNight: 125,
+        pctHealth: 4,
+        pctPension: 4,
+        bonusInIbc: false,
+        hoursNight: 40,
+        hoursSundayDay: 7,
+        holidayPayMode: 'full',
+        hoursSundayNight: 2,
+        extraSurchargeCop: 0,
+        autoSync: true,
+      };
+    }
+
+    function getPresetData(presetName) {
+      const basePayroll = createDefaultPayroll();
+
+      if (presetName === 'diciembre') {
+        return {
+          id: 'tpl_diciembre',
+          name: 'Diciembre (25 dic)',
+          title: 'Ciclo Diciembre · Pago 25 dic',
+          income: 2745457,
+          payroll: basePayroll,
+          expenses: [],
+          debts: [
+            { id: 'd_gf', name: 'Tarjeta Novia (Saldo actual)', totalAmount: 2015000, installments: 4, monthlyQuota: 503750, extraPayment: 46250, linkedItemId: 'i_gf', showSchedule: true },
+            { id: 'd_cons', name: 'Préstamo Consumo (Cuota única)', totalAmount: 450000, installments: 1, monthlyQuota: 450000, extraPayment: 0, linkedItemId: 'i_cons', showSchedule: false },
+            { id: 'd_owncc', name: 'Tarjeta de Crédito Propia', totalAmount: 310000, installments: 1, monthlyQuota: 310000, extraPayment: 0, linkedItemId: 'i_owncc', showSchedule: false },
+            { id: 'd_nequi', name: 'Préstamo Nequi (2 cuotas de $110k)', totalAmount: 220000, installments: 2, monthlyQuota: 110000, extraPayment: 0, linkedItemId: 'i_nequi', showSchedule: false },
+          ],
+          categories: [
+            {
+              id: 'cat_daily',
+              label: 'Transporte y alimentación diaria',
+              color: '#3b82f6',
+              open: true,
+              items: [
+                { id: 'i_trans', label: 'Transporte Mosquera–Bogotá + TransmiPass + Uber', value: 551200 },
+                { id: 'i_food', label: 'Tope comida diaria y break del trabajo', value: 150000 },
+              ],
+            },
+            {
+              id: 'cat_debts',
+              label: 'Obligaciones financieras de diciembre',
+              color: '#10b981',
+              open: true,
+              items: [
+                { id: 'i_cons', label: 'Préstamo consumo (30 dic - cuota única)', value: 450000 },
+                { id: 'i_owncc', label: 'Tarjeta de crédito propia (26 dic)', value: 310000 },
+                { id: 'i_nequi', label: 'Reserva cuota Nequi 1/2 (12 ene)', value: 110000 },
+              ],
+            },
+            {
+              id: 'cat_gf',
+              label: 'Ciclo tarjeta novia y hogar',
+              color: '#f59e0b',
+              open: true,
+              items: [
+                { id: 'i_gf', label: 'Abono deuda novia (diciembre)', value: 550000 },
+                { id: 'i_uncle', label: 'Cuota lavadora y comedor (tío)', value: 100000 },
+              ],
+            },
+          ],
+        };
+      }
+
+      return {
+        id: 'tpl_enero',
+        name: 'Enero (U 20 ene)',
+        title: 'Ciclo Enero · Cuota U 20 ene',
+        income: 2745457,
+        payroll: basePayroll,
+        expenses: [
+          {
+            id: 'exp_demo_u',
+            date: getTodayISO(),
+            desc: 'Cuota Universidad 20 ene (cargada a Tarjeta Novia)',
+            amount: 1100000,
+            fundingType: 'debt',
+            targetBudgetItemId: '',
+            targetDebtId: 'd_gf',
+          },
+        ],
+        debts: [
+          { id: 'd_gf', name: 'Tarjeta Novia (Saldo base post-dic)', totalAmount: 1465000, installments: 3, monthlyQuota: 855000, extraPayment: 0, linkedItemId: 'i_gf', showSchedule: true },
+          { id: 'd_owncc', name: 'Tarjeta de Crédito Propia', totalAmount: 315755, installments: 1, monthlyQuota: 315755, extraPayment: 0, linkedItemId: 'i_owncc', showSchedule: false },
+          { id: 'd_nequi', name: 'Préstamo Nequi (Última cuota)', totalAmount: 110000, installments: 1, monthlyQuota: 110000, extraPayment: 0, linkedItemId: 'i_nequi', showSchedule: false },
+        ],
+        categories: [
+          {
+            id: 'cat_daily',
+            label: 'Transporte, mercado y alimentación',
+            color: '#3b82f6',
+            open: true,
+            items: [
+              { id: 'i_trans', label: 'Transporte Mosquera–Bogotá + TransmiPass + Uber', value: 551200 },
+              { id: 'i_market', label: 'Mercado mensual de la casa', value: 300000 },
+              { id: 'i_food', label: 'Tope comida diaria y break del trabajo', value: 150000 },
+            ],
+          },
+          {
+            id: 'cat_debts',
+            label: 'Obligaciones financieras de enero',
+            color: '#10b981',
+            open: true,
+            items: [
+              { id: 'i_nequi', label: 'Reserva última cuota Nequi 2/2 (12 feb)', value: 110000 },
+              { id: 'i_owncc', label: 'Consumos / cuota mínima tarjeta propia', value: 315755 },
+            ],
+          },
+          {
+            id: 'cat_gf',
+            label: 'Ciclo tarjeta novia y hogar',
+            color: '#f59e0b',
+            open: true,
+            items: [
+              { id: 'i_gf', label: 'Pago cuota Tarjeta Novia (enero)', value: 855000 },
+              { id: 'i_uncle', label: 'Cuota lavadora y comedor (tío)', value: 100000 },
+            ],
+          },
+        ],
+      };
+    }
+
+    function createInitialStore() {
+      const dic = getPresetData('diciembre');
+      const ene = getPresetData('enero');
+      return {
+        activeTemplateId: 'tpl_enero',
+        templates: [dic, ene],
+        payrollHistory: [
+          {
+            id: 'pay_base_1',
+            label: 'Base (1 sem. nocturna + 1 festivo)',
+            note: '40h noct. ord. + 2h dom. noct. + 7h festivo diurno',
+            netSalary: 2745457,
+            grossPay: 2945062,
+            payroll: createDefaultPayroll(),
+          },
+        ],
+      };
+    }
+
+    let rootStore = null;
+    let appState = null;
+    let modalContext = null;
+    let debtModalContext = null;
+
+    function normalizeTemplate(tpl) {
+      if (!Array.isArray(tpl.expenses)) tpl.expenses = [];
+      if (!Array.isArray(tpl.debts)) tpl.debts = [];
+      tpl.debts.forEach((d) => {
+        d.totalAmount = Math.max(0, Number(d.totalAmount) || 0);
+        d.installments = Math.max(1, Math.round(Number(d.installments) || 1));
+        if (typeof d.extraPayment !== 'number') d.extraPayment = 0;
+        if (typeof d.monthlyQuota !== 'number') {
+          const eff = d.totalAmount + getDebtAddedCharges(d.id, tpl.expenses);
+          d.monthlyQuota = Math.round(eff / d.installments);
+        }
+        if (typeof d.showSchedule !== 'boolean') d.showSchedule = false;
+      });
+    }
+
+    function renderTemplateSelector() {
+      const sel = document.getElementById('templateSelector');
+      if (!sel) return;
+      sel.innerHTML = '';
+      rootStore.templates.forEach((tpl) => {
+        const opt = document.createElement('option');
+        opt.value = tpl.id;
+        opt.textContent = tpl.name || tpl.title;
+        if (tpl.id === rootStore.activeTemplateId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      const delBtn = document.getElementById('btnDeleteTemplate');
+      if (delBtn) {
+        delBtn.disabled = rootStore.templates.length <= 1;
+        delBtn.classList.toggle('opacity-40', rootStore.templates.length <= 1);
+      }
+    }
+
+    function switchTemplate(templateId) {
+      const found = rootStore.templates.find((t) => t.id === templateId);
+      if (!found) return;
+      rootStore.activeTemplateId = templateId;
+      appState = found;
+      normalizeTemplate(appState);
+      syncPayrollInputsFromState();
+      const net = calculatePayroll();
+      if (appState.payroll.autoSync) {
+        appState.income = net;
+      }
+      renderTemplateSelector();
+      renderPlanner();
+      persistState();
+      showToast(`Plantilla "${appState.name || appState.title}" cargada`);
+    }
+
+    function openNewTemplateModal() {
+      document.getElementById('modalTemplateName').value = '';
+      document.getElementById('modalTemplateSource').value = 'clone_next';
+      document.getElementById('templateModal').classList.remove('hidden');
+      document.getElementById('modalTemplateName').focus();
+    }
+
+    function closeTemplateModal() {
+      document.getElementById('templateModal').classList.add('hidden');
+    }
+
+    function confirmTemplateModal() {
+      const name = document.getElementById('modalTemplateName').value.trim() || `Mes ${rootStore.templates.length + 1}`;
+      const source = document.getElementById('modalTemplateSource').value;
+      const newId = 'tpl_' + Date.now();
+      let newTpl = null;
+
+      if (source === 'blank') {
+        newTpl = {
+          id: newId,
+          name,
+          title: `Presupuesto · ${name}`,
+          income: appState.income,
+          payroll: JSON.parse(JSON.stringify(appState.payroll)),
+          expenses: [],
+          debts: [],
+          categories: [
+            {
+              id: 'cat_' + Date.now(),
+              label: 'Transporte, mercado y alimentación',
+              color: '#3b82f6',
+              open: true,
+              items: [
+                { id: 'i_trans_' + Date.now(), label: 'Transporte mensual', value: 551200 },
+                { id: 'i_market_' + (Date.now() + 1), label: 'Mercado mensual', value: 300000 },
+              ],
+            },
+          ],
+        };
+      } else {
+        newTpl = JSON.parse(JSON.stringify(appState));
+        newTpl.id = newId;
+        newTpl.name = name;
+        newTpl.title = `Presupuesto · ${name}`;
+
+        if (source === 'clone_next') {
+          const prevExpenses = newTpl.expenses || [];
+          newTpl.debts = (newTpl.debts || [])
+            .map((debt) => {
+              const added = getDebtAddedCharges(debt.id, prevExpenses);
+              const effTotal = Math.max(0, (Number(debt.totalAmount) || 0) + added);
+              const totalPaid = Math.max(0, (Number(debt.monthlyQuota) || 0) + (Number(debt.extraPayment) || 0));
+              const nextTotal = Math.max(0, effTotal - totalPaid);
+              const nextInstallments = Math.max(1, (Number(debt.installments) || 1) - 1);
+              const nextQuota = nextTotal > 0 ? Math.round(nextTotal / nextInstallments) : 0;
+
+              if (debt.linkedItemId) {
+                for (const c of newTpl.categories) {
+                  const found = c.items.find((it) => it.id === debt.linkedItemId);
+                  if (found) found.value = nextQuota;
+                }
+              }
+
+              return {
+                ...debt,
+                totalAmount: nextTotal,
+                installments: nextInstallments,
+                monthlyQuota: nextQuota,
+                extraPayment: 0,
+              };
+            })
+            .filter((d) => d.totalAmount > 0);
+          newTpl.expenses = [];
+        }
+      }
+
+      rootStore.templates.push(newTpl);
+      rootStore.activeTemplateId = newId;
+      appState = newTpl;
+      normalizeTemplate(appState);
+      closeTemplateModal();
+      renderTemplateSelector();
+      renderPlanner();
+      persistState();
+      showToast(`Plantilla "${name}" creada`);
+    }
+
+    function deleteCurrentTemplate() {
+      if (rootStore.templates.length <= 1) {
+        showToast('Debes conservar al menos una plantilla', true);
+        return;
+      }
+      const deletedName = appState.name || appState.title;
+      rootStore.templates = rootStore.templates.filter((t) => t.id !== rootStore.activeTemplateId);
+      rootStore.activeTemplateId = rootStore.templates[0].id;
+      appState = rootStore.templates[0];
+      normalizeTemplate(appState);
+      syncPayrollInputsFromState();
+      calculatePayroll();
+      renderTemplateSelector();
+      renderPlanner();
+      persistState();
+      showToast(`Plantilla "${deletedName}" eliminada`, true);
+    }
+
+    // =========================================================================
+    // HISTORIAL DE SUELDOS
+    // =========================================================================
+    function renderPayrollHistory() {
+      const container = document.getElementById('payrollHistoryList');
+      if (!container) return;
+      const list = rootStore.payrollHistory || [];
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Aún no has guardado sueldos mensuales.</p>';
+        return;
+      }
+
+      list.forEach((rec) => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2 text-xs';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="font-bold text-slate-900 truncate">${escapeHtml(rec.label)}</p>
+            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(rec.note || 'Sin notas')}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-extrabold text-emerald-600 text-sm">${formatCOP(rec.netSalary)}</span>
+            <button type="button" onclick="applySavedPayroll('${rec.id}')" class="px-2.5 py-1.5 text-[11px] font-bold bg-blue-600 text-white rounded-lg active:scale-95 transition">
+              Usar
+            </button>
+            <button type="button" onclick="deleteSavedPayroll('${rec.id}')" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-rose-600 bg-white border border-slate-200 rounded-lg font-bold">
+              ✕
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function openSavePayrollModal() {
+      document.getElementById('modalPayrollMonthLabel').value = appState.name || '';
+      const p = appState.payroll;
+      document.getElementById('modalPayrollNote').value = `${p.hoursNight}h noct. + ${p.hoursSundayDay}h festivo + ${p.hoursSundayNight}h dom. noct.`;
+      document.getElementById('payrollRecordModal').classList.remove('hidden');
+      document.getElementById('modalPayrollMonthLabel').focus();
+    }
+
+    function closeSavePayrollModal() {
+      document.getElementById('payrollRecordModal').classList.add('hidden');
+    }
+
+    function confirmSavePayrollModal() {
+      const label = document.getElementById('modalPayrollMonthLabel').value.trim() || `Registro ${new Date().toLocaleDateString('es-CO')}`;
+      const note = document.getElementById('modalPayrollNote').value.trim();
+      const netSalary = calculatePayroll();
+      const p = appState.payroll;
+      const hourlyRate = p.baseSalary / p.monthlyHours;
+      const totalSurcharges =
+        p.hoursNight * hourlyRate * (p.pctNight / 100) +
+        p.hoursSundayDay * hourlyRate * (p.holidayPayMode === 'full' ? 1 + p.pctSundayDay / 100 : p.pctSundayDay / 100) +
+        p.hoursSundayNight * hourlyRate * (p.pctSundayNight / 100) +
+        p.extraSurchargeCop;
+      const grossPay = Math.round(p.baseSalary + p.transportAllowance + p.monthlyBonus + totalSurcharges);
+
+      if (!Array.isArray(rootStore.payrollHistory)) rootStore.payrollHistory = [];
+      rootStore.payrollHistory.unshift({
+        id: 'pay_' + Date.now(),
+        label,
+        note,
+        netSalary,
+        grossPay,
+        payroll: JSON.parse(JSON.stringify(appState.payroll)),
+      });
+
+      closeSavePayrollModal();
+      renderPayrollHistory();
+      persistState();
+      showToast(`Sueldo "${label}" guardado`);
+    }
+
+    function applySavedPayroll(recordId) {
+      const rec = (rootStore.payrollHistory || []).find((r) => r.id === recordId);
+      if (!rec) return;
+      if (rec.payroll) {
+        appState.payroll = JSON.parse(JSON.stringify(rec.payroll));
+        syncPayrollInputsFromState();
+      }
+      const net = calculatePayroll();
+      appState.income = net;
+      document.getElementById('plannerIncomeInput').value = net;
+      updatePlannerSummaryOnly();
+      updateExpensesSummaryOnly();
+      persistState();
+      showToast(`Sueldo de "${rec.label}" aplicado`);
+    }
+
+    function deleteSavedPayroll(recordId) {
+      rootStore.payrollHistory = (rootStore.payrollHistory || []).filter((r) => r.id !== recordId);
+      renderPayrollHistory();
+      persistState();
+      showToast('Registro eliminado', true);
+    }
+
+    // =========================================================================
+    // CALCULADORA DE NÓMINA Y RECARGOS
+    // =========================================================================
+    function syncPayrollInputsFromState() {
+      const p = appState.payroll;
+      document.getElementById('baseSalary').value = p.baseSalary;
+      document.getElementById('transportAllowance').value = p.transportAllowance;
+      document.getElementById('monthlyBonus').value = p.monthlyBonus;
+      document.getElementById('monthlyHours').value = p.monthlyHours;
+      document.getElementById('pctNight').value = p.pctNight;
+      document.getElementById('pctSundayDay').value = p.pctSundayDay;
+      document.getElementById('pctSundayNight').value = p.pctSundayNight;
+      document.getElementById('pctHealth').value = p.pctHealth;
+      document.getElementById('pctPension').value = p.pctPension;
+      document.getElementById('bonusInIbc').checked = Boolean(p.bonusInIbc);
+      document.getElementById('hoursNight').value = p.hoursNight;
+      document.getElementById('hoursSundayDay').value = p.hoursSundayDay;
+      document.getElementById('holidayPayMode').value = p.holidayPayMode || 'full';
+      document.getElementById('hoursSundayNight').value = p.hoursSundayNight;
+      document.getElementById('extraSurchargeCop').value = p.extraSurchargeCop;
+      document.getElementById('autoSyncToggle').checked = Boolean(p.autoSync);
+    }
+
+    function readPayrollInputsToState() {
+      appState.payroll = {
+        baseSalary: Math.max(0, Number(document.getElementById('baseSalary').value) || 0),
+        transportAllowance: Math.max(0, Number(document.getElementById('transportAllowance').value) || 0),
+        monthlyBonus: Math.max(0, Number(document.getElementById('monthlyBonus').value) || 0),
+        monthlyHours: Math.max(1, Number(document.getElementById('monthlyHours').value) || 210),
+        pctNight: Math.max(0, Number(document.getElementById('pctNight').value) || 0),
+        pctSundayDay: Math.max(0, Number(document.getElementById('pctSundayDay').value) || 0),
+        pctSundayNight: Math.max(0, Number(document.getElementById('pctSundayNight').value) || 0),
+        pctHealth: Math.max(0, Number(document.getElementById('pctHealth').value) || 0),
+        pctPension: Math.max(0, Number(document.getElementById('pctPension').value) || 0),
+        bonusInIbc: document.getElementById('bonusInIbc').checked,
+        hoursNight: Math.max(0, Number(document.getElementById('hoursNight').value) || 0),
+        hoursSundayDay: Math.max(0, Number(document.getElementById('hoursSundayDay').value) || 0),
+        holidayPayMode: document.getElementById('holidayPayMode').value || 'full',
+        hoursSundayNight: Math.max(0, Number(document.getElementById('hoursSundayNight').value) || 0),
+        extraSurchargeCop: Math.max(0, Number(document.getElementById('extraSurchargeCop').value) || 0),
+        autoSync: document.getElementById('autoSyncToggle').checked,
+      };
+    }
+
+    function calculatePayroll() {
+      const p = appState.payroll;
+      const hourlyRate = p.baseSalary / p.monthlyHours;
+
+      const nightSurchargePerHour = hourlyRate * (p.pctNight / 100);
+      const sundayDayMultiplier = p.holidayPayMode === 'full' ? (1 + p.pctSundayDay / 100) : (p.pctSundayDay / 100);
+      const sundayDaySurchargePerHour = hourlyRate * sundayDayMultiplier;
+      const sundayNightSurchargePerHour = hourlyRate * (p.pctSundayNight / 100);
+
+      const nightPay = p.hoursNight * nightSurchargePerHour;
+      const sundayDayPay = p.hoursSundayDay * sundayDaySurchargePerHour;
+      const sundayNightPay = p.hoursSundayNight * sundayNightSurchargePerHour;
+      const totalSurcharges = nightPay + sundayDayPay + sundayNightPay + p.extraSurchargeCop;
+
+      const grossPay = p.baseSalary + p.transportAllowance + p.monthlyBonus + totalSurcharges;
+
+      const ibc = p.baseSalary + totalSurcharges + (p.bonusInIbc ? p.monthlyBonus : 0);
+      const healthDeduction = ibc * (p.pctHealth / 100);
+      const pensionDeduction = ibc * (p.pctPension / 100);
+      const totalDeductions = healthDeduction + pensionDeduction;
+
+      const netSalary = Math.round(grossPay - totalDeductions);
+
+      document.getElementById('hourlyRateDisplay').textContent = formatCOP(hourlyRate);
+      document.getElementById('nightRateDisplay').textContent = `${formatCOP(nightSurchargePerHour)}/h`;
+      document.getElementById('sundayNightRateDisplay').textContent = `${formatCOP(sundayNightSurchargePerHour)}/h`;
+      document.getElementById('holidayDayRateDisplay').textContent = `${formatCOP(sundayDaySurchargePerHour)}/h`;
+
+      document.getElementById('badgeNightPct').textContent = `+${p.pctNight}%`;
+      document.getElementById('badgeSundayDayPct').textContent = p.holidayPayMode === 'full'
+        ? `${(1 + p.pctSundayDay / 100).toFixed(2)}x`
+        : `+${p.pctSundayDay}%`;
+      document.getElementById('badgeSundayNightPct').textContent = `+${p.pctSundayNight}%`;
+
+      document.getElementById('nightTotalRow').textContent = formatCOP(nightPay);
+      document.getElementById('sundayDayTotalRow').textContent = formatCOP(sundayDayPay);
+      document.getElementById('sundayNightTotalRow').textContent = formatCOP(sundayNightPay);
+
+      document.getElementById('grossPayDisplay').textContent = formatCOP(grossPay);
+      document.getElementById('deductionsDisplay').textContent = `-${formatCOP(totalDeductions)}`;
+      document.getElementById('totalSurchargesDisplay').textContent = `+${formatCOP(totalSurcharges)}`;
+      document.getElementById('netSalaryDisplay').textContent = formatCOP(netSalary);
+
+      return netSalary;
+    }
+
+    function addNightShiftWeek() {
+      const nightEl = document.getElementById('hoursNight');
+      const sunNightEl = document.getElementById('hoursSundayNight');
+      nightEl.value = (Number(nightEl.value) || 0) + 40;
+      sunNightEl.value = (Number(sunNightEl.value) || 0) + 2;
+      handlePayrollChange();
+      showToast('+1 semana nocturna sumada (+40h / +2h dom)');
+    }
+
+    function addHolidayDayShift() {
+      const sunDayEl = document.getElementById('hoursSundayDay');
+      sunDayEl.value = (Number(sunDayEl.value) || 0) + 7;
+      handlePayrollChange();
+      showToast('+1 festivo diurno sumado (+7h)');
+    }
+
+    function handlePayrollChange() {
+      readPayrollInputsToState();
+      const netSalary = calculatePayroll();
+      if (appState.payroll.autoSync) {
+        appState.income = netSalary;
+        const incInput = document.getElementById('plannerIncomeInput');
+        if (document.activeElement !== incInput) {
+          incInput.value = netSalary;
+        }
+        updatePlannerSummaryOnly();
+        updateExpensesSummaryOnly();
+      }
+      persistState();
+    }
+
+    function pushNetToPlanner(notify = false) {
+      const netSalary = calculatePayroll();
+      appState.income = netSalary;
+      document.getElementById('plannerIncomeInput').value = netSalary;
+      updatePlannerSummaryOnly();
+      updateExpensesSummaryOnly();
+      persistState();
+      if (notify) {
+        showToast(`Sueldo neto (${formatCOP(netSalary)}) enviado`);
+      }
+    }
+
+    function stepInput(inputId, delta) {
+      const el = document.getElementById(inputId);
+      const current = Number(el.value) || 0;
+      el.value = Math.max(0, current + delta);
+      handlePayrollChange();
+    }
+
+    function resetHours() {
+      document.getElementById('hoursNight').value = 0;
+      document.getElementById('hoursSundayDay').value = 0;
+      document.getElementById('hoursSundayNight').value = 0;
+      document.getElementById('extraSurchargeCop').value = 0;
+      handlePayrollChange();
+      showToast('Horas reiniciadas a 0');
+    }
+
+    function toggleConfigDrawer() {
+      const panel = document.getElementById('baseConfigPanel');
+      const chev = document.getElementById('configChevron');
+      const isHidden = panel.classList.toggle('hidden');
+      chev.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    // =========================================================================
+    // HELPERS COHERENTES ENTRE PRESUPUESTO, DEUDAS Y GASTOS REALES
+    // =========================================================================
+    function findItemById(itemId) {
+      for (const cat of appState.categories) {
+        const found = cat.items.find((i) => i.id === itemId);
+        if (found) return { item: found, category: cat };
+      }
+      return null;
+    }
+
+    function getBudgetItemSpent(itemId) {
+      return (appState.expenses || [])
+        .filter((e) => e.fundingType === 'cash' && e.targetBudgetItemId === itemId)
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+    }
+
+    function getDebtAddedCharges(debtId, expensesList = null) {
+      const list = expensesList || appState.expenses || [];
+      return list
+        .filter((e) => e.fundingType === 'debt' && e.targetDebtId === debtId)
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+    }
+
+    function computeDebtProjection(debt) {
+      const baseTotal = Math.max(0, Number(debt.totalAmount) || 0);
+      const addedCharges = getDebtAddedCharges(debt.id);
+      const effectiveTotal = baseTotal + addedCharges;
+      const installments = Math.max(1, Math.round(Number(debt.installments) || 1));
+      const monthlyQuota = Math.max(0, Number(debt.monthlyQuota) || 0);
+      const extraPayment = Math.max(0, Number(debt.extraPayment) || 0);
+      const totalPaymentThisMonth = monthlyQuota + extraPayment;
+      const effectivePaidThisMonth = Math.min(effectiveTotal, totalPaymentThisMonth);
+      const remainingAfterMonth1 = Math.max(0, effectiveTotal - totalPaymentThisMonth);
+      const paidPct = effectiveTotal > 0 ? Math.min(100, Math.round((effectivePaidThisMonth / effectiveTotal) * 100)) : 100;
+
+      const schedule = [];
+      schedule.push({
+        monthIndex: 1,
+        label: 'Mes 1 (Actual)',
+        quota: monthlyQuota,
+        extra: extraPayment,
+        totalPay: totalPaymentThisMonth,
+        remaining: remainingAfterMonth1,
+      });
+
+      if (remainingAfterMonth1 > 0) {
+        const remainingMonths = Math.max(1, installments - 1);
+        const nextQuota = Math.round(remainingAfterMonth1 / remainingMonths);
+        let runningBalance = remainingAfterMonth1;
+
+        for (let m = 2; m <= remainingMonths + 1; m++) {
+          const isLast = m === remainingMonths + 1;
+          const pay = isLast ? runningBalance : Math.min(runningBalance, nextQuota);
+          runningBalance = Math.max(0, runningBalance - pay);
+          schedule.push({
+            monthIndex: m,
+            label: `Mes +${m - 1} (${m}/${remainingMonths + 1})`,
+            quota: pay,
+            extra: 0,
+            totalPay: pay,
+            remaining: runningBalance,
+          });
+          if (runningBalance === 0) break;
+        }
+      }
+
+      const futureMonthlyQuota =
+        remainingAfterMonth1 > 0
+          ? Math.round(remainingAfterMonth1 / Math.max(1, installments - 1))
+          : 0;
+
+      return {
+        baseTotal,
+        addedCharges,
+        effectiveTotal,
+        installments,
+        monthlyQuota,
+        extraPayment,
+        totalPaymentThisMonth,
+        effectivePaidThisMonth,
+        remainingAfterMonth1,
+        paidPct,
+        futureMonthlyQuota,
+        remainingMonthsCount: remainingAfterMonth1 > 0 ? Math.max(1, installments - 1) : 0,
+        schedule,
+      };
+    }
+
+    // =========================================================================
+    // PRESUPUESTO (SIN SLIDERS NI SALTOS DE CURSOR)
+    // =========================================================================
+    function handleManualIncomeChange() {
+      appState.income = Math.max(0, Number(document.getElementById('plannerIncomeInput').value) || 0);
+      updatePlannerSummaryOnly();
+      updateExpensesSummaryOnly();
+      persistState();
+    }
+
+    function updatePlannerSummaryOnly() {
+      document.getElementById('plannerTitle').textContent = appState.title;
+      const income = Number(appState.income) || 0;
+
+      let totalExpenses = 0;
+      const catTotals = appState.categories.map((cat) => {
+        const sum = cat.items.reduce((acc, item) => acc + (Number(item.value) || 0), 0);
+        totalExpenses += sum;
+        return { ...cat, total: sum };
+      });
+
+      const freeBalance = income - totalExpenses;
+      const freeRatio = income > 0 ? Math.round((freeBalance / income) * 100) : 0;
+      const allocatedRatio = income > 0 ? Math.round((totalExpenses / income) * 100) : 0;
+
+      document.getElementById('kpiTotalExpenses').textContent = formatCOP(totalExpenses);
+      const freeEl = document.getElementById('kpiFreeBalance');
+      freeEl.textContent = formatCOP(freeBalance);
+      freeEl.className = `text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5 ${
+        freeBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'
+      }`;
+
+      const ratioEl = document.getElementById('kpiFreeRatio');
+      ratioEl.textContent = `${freeRatio}%`;
+      ratioEl.className = `text-lg font-extrabold ${
+        freeBalance >= 0 ? 'text-white' : 'text-rose-400'
+      }`;
+
+      document.getElementById('totalPctAllocated').textContent = `${allocatedRatio}%`;
+
+      const barContainer = document.getElementById('stackedBarContainer');
+      const legendContainer = document.getElementById('stackedBarLegend');
+      barContainer.innerHTML = '';
+      legendContainer.innerHTML = '';
+
+      const denominator = Math.max(income, totalExpenses, 1);
+
+      catTotals.forEach((cat) => {
+        const widthPct = (cat.total / denominator) * 100;
+        const shareOfExpenses = totalExpenses > 0 ? Math.round((cat.total / totalExpenses) * 100) : 0;
+
+        if (widthPct > 0) {
+          const seg = document.createElement('div');
+          seg.style.width = `${widthPct}%`;
+          seg.style.backgroundColor = cat.color;
+          seg.className = 'h-full transition-all duration-200 first:rounded-l-full last:rounded-r-full';
+          barContainer.appendChild(seg);
+        }
+
+        const leg = document.createElement('div');
+        leg.className = 'flex items-center gap-1.5';
+        leg.innerHTML = `
+          <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background-color: ${cat.color}"></span>
+          <span class="truncate max-w-[140px]">${escapeHtml(cat.label)}:</span>
+          <span class="font-bold text-white">${formatCOP(cat.total)}</span>
+        `;
+        legendContainer.appendChild(leg);
+
+        const catTotalEl = document.querySelector(`[data-cat-total="${cat.id}"]`);
+        const catShareEl = document.querySelector(`[data-cat-share="${cat.id}"]`);
+        if (catTotalEl) catTotalEl.textContent = formatCOP(cat.total);
+        if (catShareEl) catShareEl.textContent = `${shareOfExpenses}%`;
+      });
+
+      appState.categories.forEach((cat) => {
+        cat.items.forEach((item) => {
+          updateBudgetItemExecutionUI(item);
+        });
+      });
+    }
+
+    function updateBudgetItemExecutionUI(item) {
+      const wrap = document.querySelector(`[data-item-exec-wrap="${item.id}"]`);
+      if (!wrap) return;
+      const spent = getBudgetItemSpent(item.id);
+      if (spent <= 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const budgeted = Math.max(0, Number(item.value) || 0);
+      const diff = budgeted - spent;
+      const pct = budgeted > 0 ? Math.min(100, Math.round((spent / budgeted) * 100)) : 100;
+      const textEl = wrap.querySelector('[data-exec-text]');
+      const barEl = wrap.querySelector('[data-exec-bar]');
+      if (textEl) {
+        textEl.innerHTML =
+          diff >= 0
+            ? `Gastado: <strong class="text-slate-800">${formatCOP(spent)}</strong> · Quedan <strong class="text-emerald-600">${formatCOP(diff)}</strong>`
+            : `Gastado: <strong class="text-rose-600">${formatCOP(spent)}</strong> · Excedido <strong class="text-rose-600">${formatCOP(Math.abs(diff))}</strong>`;
+      }
+      if (barEl) {
+        barEl.style.width = `${pct}%`;
+        barEl.className = `h-full rounded-full transition-all duration-200 ${diff >= 0 ? 'bg-blue-500' : 'bg-rose-500'}`;
+      }
+    }
+
+    function renderPlanner() {
+      const income = Number(appState.income) || 0;
+      const incInput = document.getElementById('plannerIncomeInput');
+      if (document.activeElement !== incInput) {
+        incInput.value = income;
+      }
+
+      const container = document.getElementById('categoriesContainer');
+      container.innerHTML = '';
+
+      appState.categories.forEach((cat) => {
+        const card = document.createElement('div');
+        card.className = 'border border-slate-200 rounded-3xl overflow-hidden bg-white shadow-sm';
+
+        const header = document.createElement('div');
+        header.className = 'px-4 py-3.5 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between gap-2 cursor-pointer select-none transition';
+        header.onclick = (e) => {
+          if (e.target.closest('button')) return;
+          toggleCategoryOpen(cat.id);
+        };
+
+        header.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+            <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(cat.label)}</h4>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span data-cat-share="${cat.id}" class="text-[11px] font-bold text-slate-400">0%</span>
+            <span data-cat-total="${cat.id}" class="text-sm font-extrabold text-slate-900">$0</span>
+            <button type="button" onclick="deleteCategory('${cat.id}')" title="Eliminar categoría" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-lg transition">✕</button>
+            <span class="text-slate-500 text-xs font-bold transition-transform ${cat.open ? '' : '-rotate-90'}">▾</span>
+          </div>
+        `;
+        card.appendChild(header);
+
+        if (cat.open) {
+          const body = document.createElement('div');
+          body.className = 'p-3.5 sm:p-4 space-y-3 border-t border-slate-100';
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+
+          cat.items.forEach((item) => {
+            const linkedDebt = (appState.debts || []).find((d) => d.linkedItemId === item.id);
+            const itemBox = document.createElement('div');
+            itemBox.className = 'bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex flex-col justify-between gap-2.5';
+
+            itemBox.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <label class="text-xs font-bold text-slate-800 leading-snug block">${escapeHtml(item.label)}</label>
+                  ${linkedDebt ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">🔗 ${escapeHtml(linkedDebt.name)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="openEditItemModal('${cat.id}', '${item.id}')" class="text-[11px] font-semibold text-slate-500 hover:text-blue-600 px-2 py-1 rounded-lg bg-white border border-slate-200">
+                    Editar
+                  </button>
+                  <button type="button" onclick="deleteItem('${cat.id}', '${item.id}')" class="w-7 h-7 flex items-center justify-center text-xs font-bold text-slate-400 hover:text-rose-600 rounded-lg bg-white border border-slate-200">
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  step="100"
+                  value="${item.value}"
+                  data-item-input="${item.id}"
+                  oninput="updateItemValue('${cat.id}', '${item.id}', this.value)"
+                  class="w-full pl-8 pr-3.5 py-2.5 text-right text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                />
+              </div>
+
+              <div data-item-exec-wrap="${item.id}" class="hidden space-y-1 pt-1 border-t border-slate-200/70">
+                <p data-exec-text class="text-[11px] text-slate-500"></p>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div data-exec-bar class="h-full bg-blue-500 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+            `;
+            grid.appendChild(itemBox);
+          });
+
+          body.appendChild(grid);
+
+          const addBtnRow = document.createElement('div');
+          addBtnRow.className = 'pt-1';
+          addBtnRow.innerHTML = `
+            <button type="button" onclick="openAddItemModal('${cat.id}')" class="w-full sm:w-auto py-2 px-3.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition">
+              + Agregar rubro aquí
+            </button>
+          `;
+          body.appendChild(addBtnRow);
+          card.appendChild(body);
+        }
+
+        container.appendChild(card);
+      });
+
+      updatePlannerSummaryOnly();
+      renderDebts();
+      renderExpensesModule();
+    }
+
+    function updateItemValue(catId, itemId, rawVal) {
+      const val = Math.max(0, Number(rawVal) || 0);
+      const cat = appState.categories.find((c) => c.id === catId);
+      if (!cat) return;
+      const item = cat.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      item.value = val;
+      updatePlannerSummaryOnly();
+
+      (appState.debts || []).forEach((debt) => {
+        if (debt.linkedItemId === itemId) {
+          const extra = Math.max(0, Number(debt.extraPayment) || 0);
+          if (val >= extra) {
+            debt.monthlyQuota = val - extra;
+          } else {
+            debt.monthlyQuota = val;
+            debt.extraPayment = 0;
+            const extraInput = document.querySelector(`[data-debt-extra-input="${debt.id}"]`);
+            if (extraInput && document.activeElement !== extraInput) extraInput.value = 0;
+          }
+          const quotaInput = document.querySelector(`[data-debt-quota-input="${debt.id}"]`);
+          if (quotaInput && document.activeElement !== quotaInput) {
+            quotaInput.value = debt.monthlyQuota;
+          }
+          updateDebtCardMetricsOnly(debt.id);
+        }
+      });
+
+      persistState();
+    }
+
+    // =========================================================================
+    // DEUDAS CON CUOTAS, ABONO OPCIONAL Y PROYECCIÓN MES A MES
+    // =========================================================================
+    function buildScheduleTableHtml(proj) {
+      return `
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-[11px] text-left">
+            <thead class="bg-slate-100 text-slate-600 font-bold">
+              <tr>
+                <th class="px-2.5 py-2">Mes</th>
+                <th class="px-2.5 py-2 text-right">Cuota</th>
+                <th class="px-2.5 py-2 text-right">Extra</th>
+                <th class="px-2.5 py-2 text-right">Restante</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${proj.schedule
+                .map(
+                  (row) => `
+                <tr class="${row.monthIndex === 1 ? 'bg-blue-50/40 font-semibold' : ''}">
+                  <td class="px-2.5 py-2 text-slate-700 whitespace-nowrap">${escapeHtml(row.label)}</td>
+                  <td class="px-2.5 py-2 text-right text-slate-700">${formatCOP(row.quota)}</td>
+                  <td class="px-2.5 py-2 text-right ${row.extra > 0 ? 'text-emerald-600 font-bold' : 'text-slate-400'}">${row.extra > 0 ? '+' + formatCOP(row.extra) : '—'}</td>
+                  <td class="px-2.5 py-2 text-right font-bold ${row.remaining === 0 ? 'text-emerald-600' : 'text-amber-700'}">${formatCOP(row.remaining)}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function updateDebtsTotalsHeader() {
+      let sumInitial = 0;
+      let sumPayment = 0;
+      let sumRemaining = 0;
+
+      (appState.debts || []).forEach((debt) => {
+        const proj = computeDebtProjection(debt);
+        sumInitial += proj.effectiveTotal;
+        sumPayment += proj.effectivePaidThisMonth;
+        sumRemaining += proj.remainingAfterMonth1;
+      });
+
+      document.getElementById('totalDebtInitialDisplay').textContent = formatCOP(sumInitial);
+      document.getElementById('totalDebtPaymentDisplay').textContent = `-${formatCOP(sumPayment)}`;
+      document.getElementById('totalDebtRemainingDisplay').textContent = formatCOP(sumRemaining);
+    }
+
+    function updateDebtCardMetricsOnly(debtId) {
+      const debt = (appState.debts || []).find((d) => d.id === debtId);
+      if (!debt) return;
+
+      const proj = computeDebtProjection(debt);
+
+      const effBadge = document.querySelector(`[data-debt-effective-badge="${debtId}"]`);
+      if (effBadge) {
+        if (proj.addedCharges > 0) {
+          effBadge.classList.remove('hidden');
+          effBadge.innerHTML = `Base ${formatCOP(proj.baseTotal)} + Cargos <strong class="text-rose-700">+${formatCOP(proj.addedCharges)}</strong> = <strong class="text-slate-900">${formatCOP(proj.effectiveTotal)}</strong>`;
+        } else {
+          effBadge.classList.add('hidden');
+        }
+      }
+
+      const totalPayEl = document.querySelector(`[data-debt-totalpay="${debtId}"]`);
+      if (totalPayEl) totalPayEl.textContent = formatCOP(proj.totalPaymentThisMonth);
+
+      const remEl = document.querySelector(`[data-debt-remaining="${debtId}"]`);
+      if (remEl) {
+        remEl.textContent = formatCOP(proj.remainingAfterMonth1);
+        remEl.className = `font-extrabold text-sm ${proj.remainingAfterMonth1 === 0 ? 'text-emerald-600' : 'text-amber-700'}`;
+      }
+
+      const pctEl = document.querySelector(`[data-debt-pct="${debtId}"]`);
+      if (pctEl) pctEl.textContent = `${proj.paidPct}%`;
+
+      const barEl = document.querySelector(`[data-debt-bar="${debtId}"]`);
+      if (barEl) barEl.style.width = `${proj.paidPct}%`;
+
+      const nextSummaryEl = document.querySelector(`[data-debt-next-summary="${debtId}"]`);
+      if (nextSummaryEl) {
+        nextSummaryEl.innerHTML =
+          proj.remainingAfterMonth1 === 0
+            ? `<span class="text-emerald-700 font-bold">¡Saldada por completo este mes!</span>`
+            : `Siguientes <strong>${proj.remainingMonthsCount} ${proj.remainingMonthsCount === 1 ? 'cuota' : 'cuotas'}</strong> de <strong class="text-blue-700">${formatCOP(proj.futureMonthlyQuota)}/mes</strong>`;
+      }
+
+      const schedContainer = document.querySelector(`[data-debt-schedule="${debtId}"]`);
+      if (schedContainer) {
+        schedContainer.innerHTML = buildScheduleTableHtml(proj);
+      }
+
+      updateDebtsTotalsHeader();
+    }
+
+    function renderDebts() {
+      if (!Array.isArray(appState.debts)) appState.debts = [];
+
+      const listContainer = document.getElementById('debtsListContainer');
+      if (!listContainer) return;
+      listContainer.innerHTML = '';
+
+      if (appState.debts.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-8 bg-white rounded-3xl border border-dashed border-slate-300 text-xs text-slate-500">
+            No tienes deudas registradas. Toca <strong>+ Deuda</strong> arriba para agregar una.
+          </div>
+        `;
+        updateDebtsTotalsHeader();
+        return;
+      }
+
+      const allItemsOptions = [];
+      appState.categories.forEach((cat) => {
+        cat.items.forEach((item) => {
+          allItemsOptions.push({ id: item.id, label: item.label });
+        });
+      });
+
+      appState.debts.forEach((debt) => {
+        const proj = computeDebtProjection(debt);
+
+        const selectOptionsHtml = [
+          `<option value="" ${!debt.linkedItemId ? 'selected' : ''}>Sin vincular a presupuesto</option>`,
+          ...allItemsOptions.map(
+            (opt) =>
+              `<option value="${opt.id}" ${debt.linkedItemId === opt.id ? 'selected' : ''}>🔗 ${escapeHtml(opt.label)}</option>`
+          ),
+        ].join('');
+
+        const card = document.createElement('div');
+        card.className = 'bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3.5';
+
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <input
+                  type="text"
+                  value="${escapeHtml(debt.name)}"
+                  oninput="updateDebtField('${debt.id}', 'name', this.value)"
+                  class="w-full text-sm font-extrabold text-slate-900 bg-transparent hover:bg-slate-50 focus:bg-slate-50 px-2 py-1 -ml-2 rounded-lg border border-transparent focus:border-blue-400 focus:outline-none transition"
+                />
+                <p data-debt-effective-badge="${debt.id}" class="${proj.addedCharges > 0 ? '' : 'hidden'} text-[11px] text-slate-600 mt-0.5">
+                  Base ${formatCOP(proj.baseTotal)} + Cargos <strong class="text-rose-700">+${formatCOP(proj.addedCharges)}</strong> = <strong class="text-slate-900">${formatCOP(proj.effectiveTotal)}</strong>
+                </p>
+              </div>
+              <button type="button" onclick="deleteDebt('${debt.id}')" class="w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-400 hover:text-rose-600 rounded-xl bg-slate-50 border border-slate-200 shrink-0">✕</button>
+            </div>
+
+            <select
+              onchange="updateDebtField('${debt.id}', 'linkedItemId', this.value)"
+              class="w-full text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500"
+            >
+              ${selectOptionsHtml}
+            </select>
+          </div>
+
+          <!-- 4 Campos Editables (2x2 cómodo en móvil, 4 cols en PC) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Total Base</label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  step="5000"
+                  value="${proj.baseTotal}"
+                  data-debt-total-input="${debt.id}"
+                  oninput="updateDebtField('${debt.id}', 'totalAmount', this.value)"
+                  class="w-full pl-6 pr-2 py-1.5 text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div class="bg-blue-50/50 p-2.5 rounded-2xl border border-blue-200">
+              <label class="block text-[10px] font-bold text-blue-700 uppercase mb-1">Cuotas (Meses)</label>
+              <input
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="120"
+                step="1"
+                value="${proj.installments}"
+                data-debt-installments-input="${debt.id}"
+                oninput="updateDebtField('${debt.id}', 'installments', this.value)"
+                class="w-full px-2.5 py-1.5 text-center text-sm font-extrabold text-blue-700 bg-white border border-blue-300 rounded-xl focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Cuota Mes</label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  step="1000"
+                  value="${proj.monthlyQuota}"
+                  data-debt-quota-input="${debt.id}"
+                  oninput="updateDebtField('${debt.id}', 'monthlyQuota', this.value)"
+                  class="w-full pl-6 pr-2 py-1.5 text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div class="bg-emerald-50/50 p-2.5 rounded-2xl border border-emerald-200">
+              <label class="block text-[10px] font-bold text-emerald-700 uppercase mb-1">Abono Extra</label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-500">$</span>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  step="5000"
+                  value="${proj.extraPayment}"
+                  data-debt-extra-input="${debt.id}"
+                  oninput="updateDebtField('${debt.id}', 'extraPayment', this.value)"
+                  class="w-full pl-6 pr-2 py-1.5 text-sm font-extrabold text-emerald-700 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra de avance y proyección -->
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="text-slate-500">Pagas:</span>
+                <strong data-debt-totalpay="${debt.id}" class="text-emerald-700 ml-1">${formatCOP(proj.totalPaymentThisMonth)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-500">Queda:</span>
+                <strong data-debt-remaining="${debt.id}" class="ml-1 text-sm ${proj.remainingAfterMonth1 === 0 ? 'text-emerald-600' : 'text-amber-700'}">${formatCOP(proj.remainingAfterMonth1)}</strong>
+              </div>
+              <strong data-debt-pct="${debt.id}" class="text-emerald-600">${proj.paidPct}%</strong>
+            </div>
+
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div data-debt-bar="${debt.id}" class="h-full bg-emerald-500 rounded-full transition-all duration-200" style="width: ${proj.paidPct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+              <p data-debt-next-summary="${debt.id}" class="text-slate-600">
+                ${
+                  proj.remainingAfterMonth1 === 0
+                    ? `<span class="text-emerald-700 font-bold">¡Saldada por completo este mes!</span>`
+                    : `Siguientes <strong>${proj.remainingMonthsCount} ${proj.remainingMonthsCount === 1 ? 'cuota' : 'cuotas'}</strong> de <strong class="text-blue-700">${formatCOP(proj.futureMonthlyQuota)}/mes</strong>`
+                }
+              </p>
+              <button type="button" onclick="toggleDebtSchedule('${debt.id}')" class="font-bold text-blue-600 text-[11px] py-1">
+                ${debt.showSchedule ? 'Ocultar tabla ▲' : 'Ver proyección ▼'}
+              </button>
+            </div>
+
+            <div data-debt-schedule="${debt.id}" class="${debt.showSchedule ? '' : 'hidden'} pt-1">
+              ${buildScheduleTableHtml(proj)}
+            </div>
+          </div>
+        `;
+
+        listContainer.appendChild(card);
+      });
+
+      updateDebtsTotalsHeader();
+    }
+
+    function toggleDebtSchedule(debtId) {
+      const debt = (appState.debts || []).find((d) => d.id === debtId);
+      if (!debt) return;
+      debt.showSchedule = !debt.showSchedule;
+      renderDebts();
+      persistState();
+    }
+
+    function syncDebtPaymentToBudgetItem(debt) {
+      if (!debt.linkedItemId) return;
+      const linked = findItemById(debt.linkedItemId);
+      if (!linked) return;
+      const totalPay = Math.max(0, (Number(debt.monthlyQuota) || 0) + (Number(debt.extraPayment) || 0));
+      linked.item.value = totalPay;
+      const inputEl = document.querySelector(`[data-item-input="${linked.item.id}"]`);
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = totalPay;
+      }
+      updatePlannerSummaryOnly();
+    }
+
+    function updateDebtField(debtId, field, rawValue) {
+      const debt = (appState.debts || []).find((d) => d.id === debtId);
+      if (!debt) return;
+
+      if (field === 'name') {
+        debt.name = rawValue;
+        populateExpenseTargetSelects();
+        persistState();
+        return;
+      }
+
+      if (field === 'linkedItemId') {
+        debt.linkedItemId = rawValue || '';
+        syncDebtPaymentToBudgetItem(debt);
+        renderPlanner();
+        persistState();
+        return;
+      }
+
+      if (field === 'totalAmount') {
+        debt.totalAmount = Math.max(0, Number(rawValue) || 0);
+        const effTotal = debt.totalAmount + getDebtAddedCharges(debt.id);
+        debt.monthlyQuota = Math.round(effTotal / Math.max(1, debt.installments));
+        const quotaInput = document.querySelector(`[data-debt-quota-input="${debtId}"]`);
+        if (quotaInput && document.activeElement !== quotaInput) {
+          quotaInput.value = debt.monthlyQuota;
+        }
+        syncDebtPaymentToBudgetItem(debt);
+        updateDebtCardMetricsOnly(debtId);
+        persistState();
+        return;
+      }
+
+      if (field === 'installments') {
+        const inst = Math.max(1, Math.round(Number(rawValue) || 1));
+        debt.installments = inst;
+        const effTotal = Math.max(0, Number(debt.totalAmount) || 0) + getDebtAddedCharges(debt.id);
+        debt.monthlyQuota = Math.round(effTotal / inst);
+        const quotaInput = document.querySelector(`[data-debt-quota-input="${debtId}"]`);
+        if (quotaInput && document.activeElement !== quotaInput) {
+          quotaInput.value = debt.monthlyQuota;
+        }
+        syncDebtPaymentToBudgetItem(debt);
+        updateDebtCardMetricsOnly(debtId);
+        persistState();
+        return;
+      }
+
+      if (field === 'monthlyQuota') {
+        debt.monthlyQuota = Math.max(0, Number(rawValue) || 0);
+        syncDebtPaymentToBudgetItem(debt);
+        updateDebtCardMetricsOnly(debtId);
+        persistState();
+        return;
+      }
+
+      if (field === 'extraPayment') {
+        debt.extraPayment = Math.max(0, Number(rawValue) || 0);
+        syncDebtPaymentToBudgetItem(debt);
+        updateDebtCardMetricsOnly(debtId);
+        persistState();
+      }
+    }
+
+    function openDebtModal(debtId = null) {
+      const selectEl = document.getElementById('modalDebtLinkedItem');
+      selectEl.innerHTML = '<option value="">-- Sin vincular a presupuesto --</option>';
+
+      appState.categories.forEach((cat) => {
+        const optGroup = document.createElement('optgroup');
+        optGroup.label = cat.label;
+        cat.items.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = `${item.label} (${formatCOP(item.value)})`;
+          optGroup.appendChild(opt);
+        });
+        selectEl.appendChild(optGroup);
+      });
+
+      if (debtId) {
+        const debt = appState.debts.find((d) => d.id === debtId);
+        if (!debt) return;
+        debtModalContext = { mode: 'edit', debtId };
+        document.getElementById('debtModalTitle').textContent = 'Editar deuda';
+        document.getElementById('modalDebtName').value = debt.name;
+        document.getElementById('modalDebtTotal').value = debt.totalAmount;
+        document.getElementById('modalDebtInstallments').value = debt.installments || 1;
+        document.getElementById('modalDebtExtra').value = debt.extraPayment || 0;
+        selectEl.value = debt.linkedItemId || '';
+      } else {
+        debtModalContext = { mode: 'add' };
+        document.getElementById('debtModalTitle').textContent = 'Registrar nueva deuda';
+        document.getElementById('modalDebtName').value = '';
+        document.getElementById('modalDebtTotal').value = 500000;
+        document.getElementById('modalDebtInstallments').value = 4;
+        document.getElementById('modalDebtExtra').value = 0;
+        selectEl.value = '';
+      }
+
+      document.getElementById('debtModal').classList.remove('hidden');
+      document.getElementById('modalDebtName').focus();
+    }
+
+    function closeDebtModal() {
+      document.getElementById('debtModal').classList.add('hidden');
+      debtModalContext = null;
+    }
+
+    function confirmDebtModal() {
+      const name = document.getElementById('modalDebtName').value.trim() || 'Deuda registrada';
+      const totalAmount = Math.max(0, Number(document.getElementById('modalDebtTotal').value) || 0);
+      const installments = Math.max(1, Math.round(Number(document.getElementById('modalDebtInstallments').value) || 1));
+      const extraPayment = Math.max(0, Number(document.getElementById('modalDebtExtra').value) || 0);
+      const linkedItemId = document.getElementById('modalDebtLinkedItem').value || '';
+      const monthlyQuota = Math.round(totalAmount / installments);
+
+      if (!debtModalContext) return;
+      if (!Array.isArray(appState.debts)) appState.debts = [];
+
+      if (debtModalContext.mode === 'add') {
+        const newDebt = {
+          id: 'debt_' + Date.now(),
+          name,
+          totalAmount,
+          installments,
+          monthlyQuota,
+          extraPayment,
+          linkedItemId,
+          showSchedule: true,
+        };
+        appState.debts.push(newDebt);
+        syncDebtPaymentToBudgetItem(newDebt);
+        showToast('Deuda agregada');
+      } else if (debtModalContext.mode === 'edit') {
+        const debt = appState.debts.find((d) => d.id === debtModalContext.debtId);
+        if (debt) {
+          debt.name = name;
+          debt.totalAmount = totalAmount;
+          debt.installments = installments;
+          debt.monthlyQuota = monthlyQuota;
+          debt.extraPayment = extraPayment;
+          debt.linkedItemId = linkedItemId;
+          syncDebtPaymentToBudgetItem(debt);
+        }
+        showToast('Deuda actualizada');
+      }
+
+      closeDebtModal();
+      renderPlanner();
+      persistState();
+    }
+
+    function deleteDebt(debtId) {
+      appState.debts = (appState.debts || []).filter((d) => d.id !== debtId);
+      renderPlanner();
+      persistState();
+      showToast('Deuda eliminada', true);
+    }
+
+    // =========================================================================
+    // MÓDULO DE GASTOS REALES DEL MES
+    // =========================================================================
+    function toggleExpenseLinkSelect() {
+      const mode = document.getElementById('expFundingType').value;
+      const budgetWrap = document.getElementById('expBudgetWrap');
+      const debtWrap = document.getElementById('expDebtWrap');
+      const helper = document.getElementById('expFundingHelper');
+
+      if (mode === 'debt') {
+        budgetWrap.classList.add('hidden');
+        debtWrap.classList.remove('hidden');
+        helper.textContent =
+          'No descuenta de tu efectivo en mano: suma automáticamente este valor al total de la deuda elegida y recalcula sus cuotas.';
+      } else {
+        budgetWrap.classList.remove('hidden');
+        debtWrap.classList.add('hidden');
+        helper.textContent =
+          'Descuenta de tu dinero real disponible en mano y suma al consumo del rubro elegido.';
+      }
+    }
+
+    function populateExpenseTargetSelects() {
+      const budgetSel = document.getElementById('expTargetBudgetItem');
+      const debtSel = document.getElementById('expTargetDebt');
+      if (!budgetSel || !debtSel) return;
+
+      const prevBudget = budgetSel.value;
+      const prevDebt = debtSel.value;
+
+      budgetSel.innerHTML = '<option value="">-- Gasto general (sin rubro) --</option>';
+      appState.categories.forEach((cat) => {
+        const grp = document.createElement('optgroup');
+        grp.label = cat.label;
+        cat.items.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = `${item.label} (${formatCOP(item.value)})`;
+          grp.appendChild(opt);
+        });
+        budgetSel.appendChild(grp);
+      });
+      if (prevBudget) budgetSel.value = prevBudget;
+
+      debtSel.innerHTML = '';
+      if ((appState.debts || []).length === 0) {
+        debtSel.innerHTML = '<option value="">-- Crea una deuda primero --</option>';
+      } else {
+        appState.debts.forEach((d) => {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = `${d.name} (${formatCOP(computeDebtProjection(d).effectiveTotal)})`;
+          debtSel.appendChild(opt);
+        });
+      }
+      if (prevDebt) debtSel.value = prevDebt;
+    }
+
+    function updateExpensesSummaryOnly() {
+      const expenses = appState.expenses || [];
+      const cashSpent = expenses
+        .filter((e) => e.fundingType === 'cash')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const debtAdded = expenses
+        .filter((e) => e.fundingType === 'debt')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const income = Number(appState.income) || 0;
+      const cashRemaining = income - cashSpent;
+
+      const spentEl = document.getElementById('expCashSpentDisplay');
+      const remEl = document.getElementById('expCashRemainingDisplay');
+      const debtEl = document.getElementById('expDebtAddedDisplay');
+      const countEl = document.getElementById('expCountLabel');
+
+      if (spentEl) spentEl.textContent = formatCOP(cashSpent);
+      if (remEl) {
+        remEl.textContent = formatCOP(cashRemaining);
+        remEl.className = `text-3xl sm:text-4xl font-extrabold mt-0.5 ${cashRemaining >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      }
+      if (debtEl) debtEl.textContent = `+${formatCOP(debtAdded)}`;
+      if (countEl) countEl.textContent = `${expenses.length} ${expenses.length === 1 ? 'registro' : 'registros'}`;
+    }
+
+    function renderExpensesModule() {
+      populateExpenseTargetSelects();
+      updateExpensesSummaryOnly();
+
+      const listEl = document.getElementById('expensesListContainer');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      const expenses = appState.expenses || [];
+      if (expenses.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 bg-white rounded-3xl border border-dashed border-slate-300 text-xs text-slate-500">
+            Aún no has registrado gastos este mes. Registra tus pagos arriba apenas recibas tu sueldo.
+          </div>
+        `;
+        return;
+      }
+
+      expenses.forEach((exp) => {
+        const isDebt = exp.fundingType === 'debt';
+        let linkLabel = 'Gasto general en efectivo';
+        if (isDebt) {
+          const d = (appState.debts || []).find((x) => x.id === exp.targetDebtId);
+          linkLabel = d ? `Aumentó deuda: ${d.name}` : 'Aumentó deuda';
+        } else if (exp.targetBudgetItemId) {
+          const found = findItemById(exp.targetBudgetItemId);
+          linkLabel = found ? `Rubro: ${found.item.label}` : 'Rubro del presupuesto';
+        }
+
+        const row = document.createElement('div');
+        row.className = `p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs shadow-2xs ${
+          isDebt ? 'bg-rose-50/70 border-rose-200' : 'bg-white border-slate-200'
+        }`;
+
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                isDebt ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'
+              }">${isDebt ? '+ Deuda' : 'Sueldo'}</span>
+              <span class="font-bold text-slate-900 truncate">${escapeHtml(exp.desc)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(exp.date || '')} · ${escapeHtml(linkLabel)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-extrabold text-sm ${isDebt ? 'text-rose-700' : 'text-slate-900'}">${isDebt ? '+' : '-'}${formatCOP(exp.amount)}</span>
+            <button type="button" onclick="deleteRealExpense('${exp.id}')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-xl bg-slate-50 border border-slate-200 font-bold">✕</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function addRealExpense(event) {
+      event.preventDefault();
+      const date = document.getElementById('expDate').value || getTodayISO();
+      const desc = document.getElementById('expDesc').value.trim();
+      const amount = Math.max(0, Number(document.getElementById('expAmount').value) || 0);
+      const fundingType = document.getElementById('expFundingType').value;
+      const targetBudgetItemId = fundingType === 'cash' ? document.getElementById('expTargetBudgetItem').value : '';
+      const targetDebtId = fundingType === 'debt' ? document.getElementById('expTargetDebt').value : '';
+
+      if (!desc || amount <= 0) {
+        showToast('Ingresa un concepto y un valor mayor a 0', true);
+        return;
+      }
+      if (fundingType === 'debt' && !targetDebtId) {
+        showToast('Selecciona o crea primero una deuda', true);
+        return;
+      }
+
+      if (!Array.isArray(appState.expenses)) appState.expenses = [];
+      appState.expenses.unshift({
+        id: 'exp_' + Date.now(),
+        date,
+        desc,
+        amount,
+        fundingType,
+        targetBudgetItemId,
+        targetDebtId,
+      });
+
+      if (fundingType === 'debt' && targetDebtId) {
+        const debt = (appState.debts || []).find((d) => d.id === targetDebtId);
+        if (debt) {
+          const effTotal = (Number(debt.totalAmount) || 0) + getDebtAddedCharges(debt.id);
+          debt.monthlyQuota = Math.round(effTotal / Math.max(1, debt.installments));
+          syncDebtPaymentToBudgetItem(debt);
+        }
+      }
+
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expAmount').value = '';
+
+      renderPlanner();
+      persistState();
+      showToast(
+        fundingType === 'debt'
+          ? `Cargo de ${formatCOP(amount)} sumado a la deuda`
+          : `Gasto de ${formatCOP(amount)} registrado`
+      );
+    }
+
+    function deleteRealExpense(expenseId) {
+      const target = (appState.expenses || []).find((e) => e.id === expenseId);
+      appState.expenses = (appState.expenses || []).filter((e) => e.id !== expenseId);
+
+      if (target && target.fundingType === 'debt' && target.targetDebtId) {
+        const debt = (appState.debts || []).find((d) => d.id === target.targetDebtId);
+        if (debt) {
+          const effTotal = (Number(debt.totalAmount) || 0) + getDebtAddedCharges(debt.id);
+          debt.monthlyQuota = Math.round(effTotal / Math.max(1, debt.installments));
+          syncDebtPaymentToBudgetItem(debt);
+        }
+      }
+
+      renderPlanner();
+      persistState();
+      showToast('Movimiento eliminado', true);
+    }
+
+    function clearMonthExpenses() {
+      if (!appState.expenses || appState.expenses.length === 0) {
+        showToast('No hay gastos registrados este mes', true);
+        return;
+      }
+      appState.expenses = [];
+      (appState.debts || []).forEach((debt) => {
+        debt.monthlyQuota = Math.round((Number(debt.totalAmount) || 0) / Math.max(1, debt.installments));
+        syncDebtPaymentToBudgetItem(debt);
+      });
+      renderPlanner();
+      persistState();
+      showToast('Gastos del mes limpiados', true);
+    }
+
+    // =========================================================================
+    // MODALES DE RUBROS Y CATEGORÍAS
+    // =========================================================================
+    function toggleCategoryOpen(catId) {
+      const cat = appState.categories.find((c) => c.id === catId);
+      if (cat) {
+        cat.open = !cat.open;
+        renderPlanner();
+        persistState();
+      }
+    }
+
+    function deleteItem(catId, itemId) {
+      const cat = appState.categories.find((c) => c.id === catId);
+      if (!cat) return;
+      cat.items = cat.items.filter((i) => i.id !== itemId);
+      (appState.debts || []).forEach((d) => {
+        if (d.linkedItemId === itemId) d.linkedItemId = '';
+      });
+      renderPlanner();
+      persistState();
+      showToast('Rubro eliminado', true);
+    }
+
+    function deleteCategory(catId) {
+      if (appState.categories.length <= 1) {
+        showToast('Debes conservar al menos una categoría', true);
+        return;
+      }
+      appState.categories = appState.categories.filter((c) => c.id !== catId);
+      renderPlanner();
+      persistState();
+      showToast('Categoría eliminada', true);
+    }
+
+    function openAddItemModal(catId) {
+      modalContext = { mode: 'add', catId };
+      document.getElementById('itemModalTitle').textContent = 'Agregar nuevo rubro';
+      document.getElementById('modalItemLabel').value = '';
+      document.getElementById('modalItemValue').value = 100000;
+      document.getElementById('itemModal').classList.remove('hidden');
+      document.getElementById('modalItemLabel').focus();
+    }
+
+    function openEditItemModal(catId, itemId) {
+      const cat = appState.categories.find((c) => c.id === catId);
+      const item = cat?.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      modalContext = { mode: 'edit', catId, itemId };
+      document.getElementById('itemModalTitle').textContent = 'Editar rubro';
+      document.getElementById('modalItemLabel').value = item.label;
+      document.getElementById('modalItemValue').value = item.value;
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      document.getElementById('itemModal').classList.add('hidden');
+      modalContext = null;
+    }
+
+    function confirmItemModal() {
+      const label = document.getElementById('modalItemLabel').value.trim() || 'Nuevo rubro';
+      const value = Math.max(0, Number(document.getElementById('modalItemValue').value) || 0);
+
+      if (!modalContext) return;
+      const cat = appState.categories.find((c) => c.id === modalContext.catId);
+      if (!cat) return;
+
+      if (modalContext.mode === 'add') {
+        cat.items.push({
+          id: 'item_' + Date.now(),
+          label,
+          value,
+        });
+        showToast('Rubro agregado');
+      } else if (modalContext.mode === 'edit') {
+        const item = cat.items.find((i) => i.id === modalContext.itemId);
+        if (item) {
+          item.label = label;
+          item.value = value;
+        }
+        showToast('Rubro actualizado');
+      }
+
+      closeItemModal();
+      renderPlanner();
+      persistState();
+    }
+
+    function openNewCategoryModal() {
+      document.getElementById('modalCatName').value = '';
+      document.getElementById('categoryModal').classList.remove('hidden');
+      document.getElementById('modalCatName').focus();
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.add('hidden');
+    }
+
+    function confirmCategoryModal() {
+      const name = document.getElementById('modalCatName').value.trim() || 'Nueva Categoría';
+      const colorRadio = document.querySelector('input[name="catColor"]:checked');
+      const color = colorRadio ? colorRadio.value : '#3b82f6';
+
+      appState.categories.push({
+        id: 'cat_' + Date.now(),
+        label: name,
+        color,
+        open: true,
+        items: [
+          {
+            id: 'item_' + Date.now(),
+            label: 'Primer rubro',
+            value: 50000,
+          },
+        ],
+      });
+
+      closeCategoryModal();
+      renderPlanner();
+      persistState();
+      showToast(`Categoría "${name}" creada`);
+    }
+
+    // =========================================================================
+    // PERSISTENCIA Y RESPALDO JSON
+    // =========================================================================
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rootStore));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function exportJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(rootStore, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `mis_finanzas_${getTodayISO()}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.templates) && parsed.templates.length > 0) {
+            rootStore = parsed;
+            rootStore.templates.forEach(normalizeTemplate);
+            appState = rootStore.templates.find((t) => t.id === rootStore.activeTemplateId) || rootStore.templates[0];
+            syncPayrollInputsFromState();
+            calculatePayroll();
+            renderTemplateSelector();
+            renderPayrollHistory();
+            renderPlanner();
+            persistState();
+            showToast('Respaldo importado con éxito');
+          } else if (parsed && parsed.payroll && Array.isArray(parsed.categories)) {
+            parsed.id = parsed.id || 'tpl_' + Date.now();
+            parsed.name = parsed.name || parsed.title || 'Plantilla importada';
+            normalizeTemplate(parsed);
+            rootStore.templates.push(parsed);
+            rootStore.activeTemplateId = parsed.id;
+            appState = parsed;
+            syncPayrollInputsFromState();
+            calculatePayroll();
+            renderTemplateSelector();
+            renderPlanner();
+            persistState();
+            showToast('Plantilla importada con éxito');
+          } else {
+            showToast('El archivo JSON no es válido', true);
+          }
+        } catch (err) {
+          showToast('Error al leer el JSON', true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.templates) && parsed.templates.length > 0) {
+            rootStore = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Error cargando estado:', e);
+      }
+
+      if (!rootStore) {
+        rootStore = createInitialStore();
+      }
+
+      rootStore.templates.forEach(normalizeTemplate);
+      appState = rootStore.templates.find((t) => t.id === rootStore.activeTemplateId) || rootStore.templates[0];
+      rootStore.activeTemplateId = appState.id;
+
+      const dateInput = document.getElementById('expDate');
+      if (dateInput) dateInput.value = getTodayISO();
+
+      syncPayrollInputsFromState();
+      const net = calculatePayroll();
+      if (appState.payroll.autoSync) {
+        appState.income = net;
+      }
+      renderTemplateSelector();
+      renderPayrollHistory();
+      renderPlanner();
+      switchTab('budget');
+    });
+  </script>
+</body>
+</html>
