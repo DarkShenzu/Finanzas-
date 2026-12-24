@@ -155,11 +155,17 @@
         <!-- Sueldo Neto Editable + Total Asignado -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-800">
           <div>
-            <label for="plannerIncomeInput" class="block text-[11px] font-semibold text-slate-400 mb-1">Sueldo neto del mes (COP)</label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="plannerIncomeInput" class="block text-[11px] font-semibold text-slate-400">Sueldo neto del mes (COP)</label>
+              <button type="button" onclick="openQuickExtraIncome()" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 transition">
+                + Ingreso extra
+              </button>
+            </div>
             <div class="relative flex items-center">
               <span class="absolute left-3.5 text-sm font-bold text-slate-400">$</span>
-              <input type="number" inputmode="numeric" id="plannerIncomeInput" value="2745457" step="10000" oninput="handleManualIncomeChange()" class="w-full pl-8 pr-3 py-2.5 text-base font-extrabold text-white bg-slate-800 border border-slate-700 rounded-xl focus:outline-none focus:border-blue-500 transition" />
+              <input type="text" inputmode="decimal" id="plannerIncomeInput" value="2,693,861" oninput="handleManualIncomeChange(this)" class="w-full pl-8 pr-3 py-2.5 text-base font-extrabold text-white bg-slate-800 border border-slate-700 rounded-xl focus:outline-none focus:border-blue-500 transition" />
             </div>
+            <p id="plannerExtraIncomeNote" class="hidden text-[11px] font-semibold text-emerald-400 mt-1.5"></p>
           </div>
           <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60 flex items-center justify-between sm:flex-col sm:items-start sm:justify-center">
             <span class="text-[11px] font-semibold text-slate-400">Presupuesto asignado</span>
@@ -205,36 +211,40 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800">
-          <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/70">
-            <span class="text-[11px] text-slate-400 block">Gastado de mi sueldo</span>
-            <span id="expCashSpentDisplay" class="text-lg font-extrabold text-white">$0</span>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800">
+          <div class="bg-slate-800/80 p-2.5 sm:p-3 rounded-2xl border border-slate-700/70">
+            <span class="text-[10px] sm:text-[11px] text-slate-400 block">Gastado sueldo</span>
+            <span id="expCashSpentDisplay" class="text-sm sm:text-lg font-extrabold text-white">$0</span>
           </div>
-          <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/70">
-            <span class="text-[11px] text-slate-400 block">Cargado a deudas (+)</span>
-            <span id="expDebtAddedDisplay" class="text-lg font-extrabold text-rose-400">+$0</span>
+          <div class="bg-slate-800/80 p-2.5 sm:p-3 rounded-2xl border border-slate-700/70">
+            <span class="text-[10px] sm:text-[11px] text-slate-400 block">Ingresos extra (+)</span>
+            <span id="expExtraIncomeDisplay" class="text-sm sm:text-lg font-extrabold text-emerald-400">+$0</span>
+          </div>
+          <div class="bg-slate-800/80 p-2.5 sm:p-3 rounded-2xl border border-slate-700/70">
+            <span class="text-[10px] sm:text-[11px] text-slate-400 block">A deudas (+)</span>
+            <span id="expDebtAddedDisplay" class="text-sm sm:text-lg font-extrabold text-rose-400">+$0</span>
           </div>
         </div>
       </div>
 
-      <!-- Formulario Rápido de Registro de Gastos -->
-      <form id="expenseForm" onsubmit="addRealExpense(event)" class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3.5">
+      <!-- Formulario Rápido de Registro de Gastos e Ingresos -->
+      <form id="expenseForm" onsubmit="addRealExpense(event)" novalidate class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-slate-900">Registrar gasto o movimiento</h2>
-          <span class="text-[11px] font-semibold text-blue-600">Actualiza saldo o deuda</span>
+          <h2 class="text-sm font-extrabold text-slate-900">Registrar movimiento del mes</h2>
+          <span class="text-[11px] font-semibold text-blue-600">Gasto, ingreso o deuda</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div class="sm:col-span-6">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">¿En qué gastaste?</label>
-            <input type="text" id="expDesc" required placeholder="Ej. Mercado, TransmiPass, Cuota U..." class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+            <label for="expDesc" class="block text-xs font-semibold text-slate-600 mb-1">Concepto / Descripción</label>
+            <input type="text" id="expDesc" required placeholder="Ej. Mercado, Arreglo de compu, Cuota U..." class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
           </div>
           <div class="grid grid-cols-2 sm:col-span-6 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Valor (COP)</label>
               <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
-                <input type="number" inputmode="numeric" id="expAmount" required min="1" step="100" placeholder="50000" class="w-full pl-7 pr-3 py-2.5 text-sm font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+                <input type="text" inputmode="decimal" id="expAmount" required placeholder="100,000" oninput="formatLiveCurrencyInput(this)" class="w-full pl-7 pr-3 py-2.5 text-sm font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
               </div>
             </div>
             <div>
@@ -246,10 +256,11 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">¿Cómo lo pagaste?</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de movimiento</label>
             <select id="expFundingType" onchange="toggleExpenseLinkSelect()" class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500">
-              <option value="cash">Sale de mi sueldo (Efectivo / Cuenta)</option>
-              <option value="debt">Aumenta una deuda (TC Novia / TC Propia)</option>
+              <option value="cash">Gasto · Sale de mi sueldo (Efectivo / Cuenta)</option>
+              <option value="income">Ingreso extra · (+ Entra a mi dinero)</option>
+              <option value="debt">Cargo · Aumenta una deuda (TC Novia / TC Propia)</option>
             </select>
           </div>
 
@@ -268,8 +279,8 @@
           Descuenta de tu dinero real disponible en mano y suma al consumo del rubro elegido.
         </p>
 
-        <button type="submit" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition">
-          + Registrar movimiento
+        <button type="submit" id="expSubmitBtn" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition">
+          + Registrar gasto
         </button>
       </form>
 
@@ -360,6 +371,9 @@
             Guardar en historial
           </button>
         </div>
+        <button type="button" onclick="applyPayslipDefaults()" class="w-full py-2 px-3 text-[11px] font-bold rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-sky-300 border border-slate-700 transition">
+          Cargar parámetros reales desprendible (E-SOMOS Dic 2026 · $2,734,388)
+        </button>
       </div>
 
       <!-- Accesos Rápidos de Turnos -->
@@ -396,7 +410,7 @@
             <div class="flex items-center gap-2">
               <button type="button" onclick="stepInput('hoursNight', -1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">−</button>
               <div class="relative flex-1">
-                <input type="number" inputmode="numeric" id="hoursNight" value="40" min="0" step="1" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+                <input type="number" inputmode="decimal" id="hoursNight" value="40" min="0" step="any" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">hrs</span>
               </div>
               <button type="button" onclick="stepInput('hoursNight', 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">+</button>
@@ -410,12 +424,12 @@
                 <span class="text-xs font-bold text-slate-800">Nocturno Dominical</span>
                 <span id="badgeSundayNightPct" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 text-violet-700">+125%</span>
               </div>
-              <span id="sundayNightTotalRow" class="text-xs font-extrabold text-slate-900">$26.012</span>
+              <span id="sundayNightTotalRow" class="text-xs font-extrabold text-slate-900">$26,012</span>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="stepInput('hoursSundayNight', -1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">−</button>
               <div class="relative flex-1">
-                <input type="number" inputmode="numeric" id="hoursSundayNight" value="2" min="0" step="1" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+                <input type="number" inputmode="decimal" id="hoursSundayNight" value="2" min="0" step="any" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">hrs</span>
               </div>
               <button type="button" onclick="stepInput('hoursSundayNight', 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">+</button>
@@ -427,32 +441,41 @@
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold text-slate-800">Festivo Diurno</span>
-                <span id="badgeSundayDayPct" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">1.90x</span>
+                <span id="badgeSundayDayPct" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">+90%</span>
               </div>
-              <span id="sundayDayTotalRow" class="text-xs font-extrabold text-slate-900">$138.383</span>
+              <span id="sundayDayTotalRow" class="text-xs font-extrabold text-slate-900">$65,550</span>
             </div>
             <select id="holidayPayMode" onchange="handlePayrollChange()" class="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
-              <option value="full">Pago completo (Hora + Recargo)</option>
-              <option value="surcharge">Solo recargo adicional</option>
+              <option value="surcharge" selected>Solo recargo adicional (+90% · Según desprendible)</option>
+              <option value="full">Pago completo (Hora + Recargo 1.90x)</option>
             </select>
             <div class="flex items-center gap-2">
               <button type="button" onclick="stepInput('hoursSundayDay', -1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">−</button>
               <div class="relative flex-1">
-                <input type="number" inputmode="numeric" id="hoursSundayDay" value="7" min="0" step="1" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+                <input type="number" inputmode="decimal" id="hoursSundayDay" value="7" min="0" step="any" oninput="handlePayrollChange()" class="w-full h-11 px-3 text-center text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">hrs</span>
               </div>
               <button type="button" onclick="stepInput('hoursSundayDay', 1)" class="w-11 h-11 rounded-xl bg-white border border-slate-300 font-extrabold text-lg text-slate-700 active:bg-slate-200 transition">+</button>
             </div>
           </div>
 
-          <!-- Otros recargos / horas extra -->
-          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-2">
-            <label for="extraSurchargeCop" class="text-xs font-bold text-slate-800">Otros recargos / horas extra (COP)</label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
-              <input type="number" inputmode="numeric" id="extraSurchargeCop" value="0" min="0" step="5000" oninput="handlePayrollChange()" class="w-full h-11 pl-8 pr-3 text-right text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+          <!-- Otros recargos salariales y ajustes no salariales -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-2.5">
+            <div>
+              <label for="extraSurchargeCop" class="block text-xs font-bold text-slate-800 mb-1">Horas extra / recargos salariales (COP)</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+                <input type="text" inputmode="decimal" id="extraSurchargeCop" value="0" oninput="formatLiveCurrencyInput(this); handlePayrollChange();" class="w-full h-10 pl-8 pr-3 text-right text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+              </div>
             </div>
-            <p class="text-[11px] text-slate-500">Suma comisiones, bonos ocasionales o extras manuales.</p>
+            <div>
+              <label for="nonSalariedExtraCop" class="block text-xs font-bold text-slate-800 mb-1">Ajuste prima / no salariales (COP)</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+                <input type="text" inputmode="decimal" id="nonSalariedExtraCop" value="0" oninput="formatLiveCurrencyInput(this); handlePayrollChange();" class="w-full h-10 pl-8 pr-3 text-right text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+              </div>
+              <p class="text-[10px] text-slate-500 mt-1">Ej. Prima legal ($40,527). No descuenta salud ni pensión.</p>
+            </div>
           </div>
         </div>
 
@@ -491,45 +514,45 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Salario básico (COP)</label>
-              <input type="number" inputmode="numeric" id="baseSalary" value="2185000" min="0" step="10000" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <input type="text" inputmode="decimal" id="baseSalary" value="2,185,000" oninput="formatLiveCurrencyInput(this); handlePayrollChange();" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Auxilio de transporte (COP)</label>
-              <input type="number" inputmode="numeric" id="transportAllowance" value="250000" min="0" step="5000" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Auxilio de transporte / conect. (COP)</label>
+              <input type="text" inputmode="decimal" id="transportAllowance" value="249,095" oninput="formatLiveCurrencyInput(this); handlePayrollChange();" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Bono mensual (COP)</label>
-              <input type="number" inputmode="numeric" id="monthlyBonus" value="200000" min="0" step="5000" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Beneficio temporal / bono (COP)</label>
+              <input type="text" inputmode="decimal" id="monthlyBonus" value="216,315" oninput="formatLiveCurrencyInput(this); handlePayrollChange();" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Horas base al mes</label>
-              <input type="number" inputmode="numeric" id="monthlyHours" value="210" min="1" step="1" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <input type="number" inputmode="decimal" id="monthlyHours" value="210" min="1" step="any" oninput="handlePayrollChange()" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">% Nocturno</label>
-              <input type="number" inputmode="numeric" id="pctNight" value="35" min="0" step="1" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <input type="number" inputmode="decimal" id="pctNight" value="35" min="0" step="any" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">% Festivo</label>
-              <input type="number" inputmode="numeric" id="pctSundayDay" value="90" min="0" step="1" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <input type="number" inputmode="decimal" id="pctSundayDay" value="90" min="0" step="any" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">% Dom. Noct.</label>
-              <input type="number" inputmode="numeric" id="pctSundayNight" value="125" min="0" step="1" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <input type="number" inputmode="decimal" id="pctSundayNight" value="125" min="0" step="any" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">% Descuento Salud</label>
-              <input type="number" inputmode="decimal" id="pctHealth" value="4" min="0" step="0.5" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <input type="number" inputmode="decimal" id="pctHealth" value="4" min="0" step="any" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">% Descuento Pensión</label>
-              <input type="number" inputmode="decimal" id="pctPension" value="4" min="0" step="0.5" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
+              <input type="number" inputmode="decimal" id="pctPension" value="4" min="0" step="any" oninput="handlePayrollChange()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500" />
             </div>
           </div>
 
@@ -654,7 +677,7 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">Valor presupuestado (COP)</label>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
-            <input type="number" inputmode="numeric" id="modalItemValue" value="100000" min="0" step="1000" class="w-full pl-8 pr-3.5 py-2.5 text-sm font-extrabold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+            <input type="text" inputmode="decimal" id="modalItemValue" value="100,000" oninput="formatLiveCurrencyInput(this)" class="w-full pl-8 pr-3.5 py-2.5 text-sm font-extrabold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
           </div>
         </div>
       </div>
@@ -738,7 +761,7 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">Total deuda base</label>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
-              <input type="number" inputmode="numeric" id="modalDebtTotal" value="500000" min="0" step="5000" class="w-full pl-7 pr-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+              <input type="text" inputmode="decimal" id="modalDebtTotal" value="500,000" oninput="formatLiveCurrencyInput(this)" class="w-full pl-7 pr-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div>
@@ -750,7 +773,7 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">Abono extra opcional este mes</label>
           <div class="relative">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
-            <input type="number" inputmode="numeric" id="modalDebtExtra" value="0" min="0" step="5000" class="w-full pl-7 pr-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
+            <input type="text" inputmode="decimal" id="modalDebtExtra" value="0" oninput="formatLiveCurrencyInput(this)" class="w-full pl-7 pr-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500" />
           </div>
         </div>
         <div>
@@ -798,15 +821,120 @@
 
   <script>
     // =========================================================================
-    // UTILIDADES Y NAVEGACIÓN DE PESTAÑAS MÓVIL / ESCRITORIO
+    // UTILIDADES, FORMATO EN VIVO (100,000.15) Y NAVEGACIÓN
     // =========================================================================
     const STORAGE_KEY = 'finanzas_personales_state_v6';
     let activeTab = 'budget';
 
+    function round2(value) {
+      return Math.round((Number(value) || 0) * 100) / 100;
+    }
+
+    function parseFormattedNumber(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const cleaned = String(val ?? '').replace(/,/g, '').replace(/[^\d.-]/g, '');
+      const parsed = parseFloat(cleaned);
+      return isFinite(parsed) ? parsed : 0;
+    }
+
+    function formatNumberForInput(value) {
+      const num = Number(value);
+      if (!isFinite(num)) return '';
+      const rounded = round2(num);
+      const hasDecimals = Math.abs(rounded - Math.round(rounded)) > 0.0001;
+      return rounded.toLocaleString('en-US', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function formatLiveCurrencyInput(el) {
+      const raw = el.value;
+      const selStart = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+
+      let sigBefore = 0;
+      let seenDotBefore = false;
+      for (let i = 0; i < selStart; i++) {
+        const ch = raw[i];
+        if (ch >= '0' && ch <= '9') {
+          sigBefore++;
+        } else if (ch === '.' && !seenDotBefore) {
+          sigBefore++;
+          seenDotBefore = true;
+        }
+      }
+
+      let cleaned = '';
+      let hasDot = false;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch >= '0' && ch <= '9') {
+          cleaned += ch;
+        } else if (ch === '.' && !hasDot) {
+          cleaned += '.';
+          hasDot = true;
+        }
+      }
+
+      if (cleaned === '') {
+        el.value = '';
+        return 0;
+      }
+
+      let intPart = cleaned;
+      let decPart = '';
+      if (hasDot) {
+        const parts = cleaned.split('.');
+        intPart = parts[0];
+        decPart = parts[1].slice(0, 2);
+      }
+
+      if (intPart.length > 1) {
+        const stripped = intPart.replace(/^0+/, '');
+        const removedZeros = intPart.length - (stripped.length || 1);
+        intPart = stripped || '0';
+        if (removedZeros > 0 && sigBefore > removedZeros) {
+          sigBefore = Math.max(1, sigBefore - removedZeros);
+        }
+      } else if (intPart === '' && hasDot) {
+        intPart = '0';
+        sigBefore += 1;
+      }
+
+      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      const formatted = hasDot ? `${formattedInt}.${decPart}` : formattedInt;
+
+      if (el.value !== formatted) {
+        el.value = formatted;
+      }
+
+      let newPos = 0;
+      let seenSig = 0;
+      for (let i = 0; i < formatted.length; i++) {
+        if (seenSig >= sigBefore) break;
+        const ch = formatted[i];
+        if ((ch >= '0' && ch <= '9') || ch === '.') {
+          seenSig++;
+        }
+        newPos = i + 1;
+      }
+
+      try {
+        el.setSelectionRange(newPos, newPos);
+      } catch (e) {}
+
+      return parseFormattedNumber(formatted);
+    }
+
     function formatCOP(value) {
-      const num = Math.round(Number(value) || 0);
+      const num = round2(value);
       const sign = num < 0 ? '-' : '';
-      return sign + '$' + Math.abs(num).toLocaleString('es-CO');
+      const abs = Math.abs(num);
+      const hasDecimals = Math.abs(abs - Math.round(abs)) > 0.0001;
+      return sign + '$' + abs.toLocaleString('en-US', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: hasDecimals ? 2 : 0,
+      });
     }
 
     function escapeHtml(str) {
@@ -873,12 +1001,11 @@
 
     // =========================================================================
     // ESTADO INICIAL Y PLANTILLAS (COMPATIBLE 100% CON V6)
-    // =========================================================================
-    function createDefaultPayroll() {
+    function createDefaultPayroll(includeDecPrima = false) {
       return {
         baseSalary: 2185000,
-        transportAllowance: 250000,
-        monthlyBonus: 200000,
+        transportAllowance: 249095,
+        monthlyBonus: 216315,
         monthlyHours: 210,
         pctNight: 35,
         pctSundayDay: 90,
@@ -888,22 +1015,23 @@
         bonusInIbc: false,
         hoursNight: 40,
         hoursSundayDay: 7,
-        holidayPayMode: 'full',
+        holidayPayMode: 'surcharge',
         hoursSundayNight: 2,
         extraSurchargeCop: 0,
+        nonSalariedExtraCop: includeDecPrima ? 40527 : 0,
         autoSync: true,
       };
     }
 
     function getPresetData(presetName) {
-      const basePayroll = createDefaultPayroll();
+      const basePayroll = createDefaultPayroll(presetName === 'diciembre');
 
       if (presetName === 'diciembre') {
         return {
           id: 'tpl_diciembre',
           name: 'Diciembre (25 dic)',
           title: 'Ciclo Diciembre · Pago 25 dic',
-          income: 2745457,
+          income: 2734388,
           payroll: basePayroll,
           expenses: [],
           debts: [
@@ -952,7 +1080,7 @@
         id: 'tpl_enero',
         name: 'Enero (U 20 ene)',
         title: 'Ciclo Enero · Cuota U 20 ene',
-        income: 2745457,
+        income: 2693861,
         payroll: basePayroll,
         expenses: [
           {
@@ -963,10 +1091,11 @@
             fundingType: 'debt',
             targetBudgetItemId: '',
             targetDebtId: 'd_gf',
+            appliedToDebtBase: true,
           },
         ],
         debts: [
-          { id: 'd_gf', name: 'Tarjeta Novia (Saldo base post-dic)', totalAmount: 1465000, installments: 3, monthlyQuota: 855000, extraPayment: 0, linkedItemId: 'i_gf', showSchedule: true },
+          { id: 'd_gf', name: 'Tarjeta Novia (Saldo + cuota U)', totalAmount: 2565000, installments: 3, monthlyQuota: 855000, extraPayment: 0, linkedItemId: 'i_gf', showSchedule: true },
           { id: 'd_owncc', name: 'Tarjeta de Crédito Propia', totalAmount: 315755, installments: 1, monthlyQuota: 315755, extraPayment: 0, linkedItemId: 'i_owncc', showSchedule: false },
           { id: 'd_nequi', name: 'Préstamo Nequi (Última cuota)', totalAmount: 110000, installments: 1, monthlyQuota: 110000, extraPayment: 0, linkedItemId: 'i_nequi', showSchedule: false },
         ],
@@ -1014,12 +1143,12 @@
         templates: [dic, ene],
         payrollHistory: [
           {
-            id: 'pay_base_1',
-            label: 'Base (1 sem. nocturna + 1 festivo)',
-            note: '40h noct. ord. + 2h dom. noct. + 7h festivo diurno',
-            netSalary: 2745457,
-            grossPay: 2945062,
-            payroll: createDefaultPayroll(),
+            id: 'pay_dec_2026',
+            label: 'Diciembre 2026 (Desprendible real)',
+            note: '40h noct. + 7h festivo (90%) + 2h dom. noct. + prima $40,527',
+            netSalary: 2734388,
+            grossPay: 2928166,
+            payroll: createDefaultPayroll(true),
           },
         ],
       };
@@ -1033,13 +1162,27 @@
     function normalizeTemplate(tpl) {
       if (!Array.isArray(tpl.expenses)) tpl.expenses = [];
       if (!Array.isArray(tpl.debts)) tpl.debts = [];
+      if (tpl.payroll && typeof tpl.payroll.nonSalariedExtraCop !== 'number') {
+        tpl.payroll.nonSalariedExtraCop = 0;
+      }
+
+      // Migrar cargos de deuda antiguos que aún no estaban sumados al valor base
+      tpl.expenses.forEach((exp) => {
+        if (exp.fundingType === 'debt' && exp.targetDebtId && !exp.appliedToDebtBase) {
+          const targetDebt = tpl.debts.find((d) => d.id === exp.targetDebtId);
+          if (targetDebt) {
+            targetDebt.totalAmount = round2((Number(targetDebt.totalAmount) || 0) + (Number(exp.amount) || 0));
+          }
+          exp.appliedToDebtBase = true;
+        }
+      });
+
       tpl.debts.forEach((d) => {
-        d.totalAmount = Math.max(0, Number(d.totalAmount) || 0);
+        d.totalAmount = Math.max(0, round2(Number(d.totalAmount) || 0));
         d.installments = Math.max(1, Math.round(Number(d.installments) || 1));
         if (typeof d.extraPayment !== 'number') d.extraPayment = 0;
         if (typeof d.monthlyQuota !== 'number') {
-          const eff = d.totalAmount + getDebtAddedCharges(d.id, tpl.expenses);
-          d.monthlyQuota = Math.round(eff / d.installments);
+          d.monthlyQuota = round2(d.totalAmount / d.installments);
         }
         if (typeof d.showSchedule !== 'boolean') d.showSchedule = false;
       });
@@ -1126,15 +1269,13 @@
         newTpl.title = `Presupuesto · ${name}`;
 
         if (source === 'clone_next') {
-          const prevExpenses = newTpl.expenses || [];
           newTpl.debts = (newTpl.debts || [])
             .map((debt) => {
-              const added = getDebtAddedCharges(debt.id, prevExpenses);
-              const effTotal = Math.max(0, (Number(debt.totalAmount) || 0) + added);
-              const totalPaid = Math.max(0, (Number(debt.monthlyQuota) || 0) + (Number(debt.extraPayment) || 0));
-              const nextTotal = Math.max(0, effTotal - totalPaid);
+              const effTotal = Math.max(0, round2(Number(debt.totalAmount) || 0));
+              const totalPaid = Math.max(0, round2((Number(debt.monthlyQuota) || 0) + (Number(debt.extraPayment) || 0)));
+              const nextTotal = Math.max(0, round2(effTotal - totalPaid));
               const nextInstallments = Math.max(1, (Number(debt.installments) || 1) - 1);
-              const nextQuota = nextTotal > 0 ? Math.round(nextTotal / nextInstallments) : 0;
+              const nextQuota = nextTotal > 0 ? round2(nextTotal / nextInstallments) : 0;
 
               if (debt.linkedItemId) {
                 for (const c of newTpl.categories) {
@@ -1240,11 +1381,13 @@
       const p = appState.payroll;
       const hourlyRate = p.baseSalary / p.monthlyHours;
       const totalSurcharges =
-        p.hoursNight * hourlyRate * (p.pctNight / 100) +
-        p.hoursSundayDay * hourlyRate * (p.holidayPayMode === 'full' ? 1 + p.pctSundayDay / 100 : p.pctSundayDay / 100) +
-        p.hoursSundayNight * hourlyRate * (p.pctSundayNight / 100) +
-        p.extraSurchargeCop;
-      const grossPay = Math.round(p.baseSalary + p.transportAllowance + p.monthlyBonus + totalSurcharges);
+        Math.round(p.hoursNight * hourlyRate * (p.pctNight / 100)) +
+        Math.round(p.hoursSundayDay * hourlyRate * (p.holidayPayMode === 'full' ? 1 + p.pctSundayDay / 100 : p.pctSundayDay / 100)) +
+        Math.round(p.hoursSundayNight * hourlyRate * (p.pctSundayNight / 100)) +
+        (Number(p.extraSurchargeCop) || 0);
+      const grossPay = Math.round(
+        p.baseSalary + p.transportAllowance + p.monthlyBonus + totalSurcharges + (Number(p.nonSalariedExtraCop) || 0)
+      );
 
       if (!Array.isArray(rootStore.payrollHistory)) rootStore.payrollHistory = [];
       rootStore.payrollHistory.unshift({
@@ -1267,15 +1410,30 @@
       if (!rec) return;
       if (rec.payroll) {
         appState.payroll = JSON.parse(JSON.stringify(rec.payroll));
+        if (typeof appState.payroll.nonSalariedExtraCop !== 'number') appState.payroll.nonSalariedExtraCop = 0;
         syncPayrollInputsFromState();
       }
       const net = calculatePayroll();
       appState.income = net;
-      document.getElementById('plannerIncomeInput').value = net;
+      document.getElementById('plannerIncomeInput').value = formatNumberForInput(net);
       updatePlannerSummaryOnly();
       updateExpensesSummaryOnly();
       persistState();
       showToast(`Sueldo de "${rec.label}" aplicado`);
+    }
+
+    function applyPayslipDefaults() {
+      appState.payroll = createDefaultPayroll(true);
+      syncPayrollInputsFromState();
+      const net = calculatePayroll();
+      if (appState.payroll.autoSync) {
+        appState.income = net;
+        document.getElementById('plannerIncomeInput').value = formatNumberForInput(net);
+        updatePlannerSummaryOnly();
+        updateExpensesSummaryOnly();
+      }
+      persistState();
+      showToast(`Parámetros E-SOMOS cargados (Neto ${formatCOP(net)})`);
     }
 
     function deleteSavedPayroll(recordId) {
@@ -1290,9 +1448,9 @@
     // =========================================================================
     function syncPayrollInputsFromState() {
       const p = appState.payroll;
-      document.getElementById('baseSalary').value = p.baseSalary;
-      document.getElementById('transportAllowance').value = p.transportAllowance;
-      document.getElementById('monthlyBonus').value = p.monthlyBonus;
+      document.getElementById('baseSalary').value = formatNumberForInput(p.baseSalary);
+      document.getElementById('transportAllowance').value = formatNumberForInput(p.transportAllowance);
+      document.getElementById('monthlyBonus').value = formatNumberForInput(p.monthlyBonus);
       document.getElementById('monthlyHours').value = p.monthlyHours;
       document.getElementById('pctNight').value = p.pctNight;
       document.getElementById('pctSundayDay').value = p.pctSundayDay;
@@ -1302,17 +1460,18 @@
       document.getElementById('bonusInIbc').checked = Boolean(p.bonusInIbc);
       document.getElementById('hoursNight').value = p.hoursNight;
       document.getElementById('hoursSundayDay').value = p.hoursSundayDay;
-      document.getElementById('holidayPayMode').value = p.holidayPayMode || 'full';
+      document.getElementById('holidayPayMode').value = p.holidayPayMode || 'surcharge';
       document.getElementById('hoursSundayNight').value = p.hoursSundayNight;
-      document.getElementById('extraSurchargeCop').value = p.extraSurchargeCop;
+      document.getElementById('extraSurchargeCop').value = formatNumberForInput(p.extraSurchargeCop || 0);
+      document.getElementById('nonSalariedExtraCop').value = formatNumberForInput(p.nonSalariedExtraCop || 0);
       document.getElementById('autoSyncToggle').checked = Boolean(p.autoSync);
     }
 
     function readPayrollInputsToState() {
       appState.payroll = {
-        baseSalary: Math.max(0, Number(document.getElementById('baseSalary').value) || 0),
-        transportAllowance: Math.max(0, Number(document.getElementById('transportAllowance').value) || 0),
-        monthlyBonus: Math.max(0, Number(document.getElementById('monthlyBonus').value) || 0),
+        baseSalary: Math.max(0, parseFormattedNumber(document.getElementById('baseSalary').value)),
+        transportAllowance: Math.max(0, parseFormattedNumber(document.getElementById('transportAllowance').value)),
+        monthlyBonus: Math.max(0, parseFormattedNumber(document.getElementById('monthlyBonus').value)),
         monthlyHours: Math.max(1, Number(document.getElementById('monthlyHours').value) || 210),
         pctNight: Math.max(0, Number(document.getElementById('pctNight').value) || 0),
         pctSundayDay: Math.max(0, Number(document.getElementById('pctSundayDay').value) || 0),
@@ -1322,9 +1481,10 @@
         bonusInIbc: document.getElementById('bonusInIbc').checked,
         hoursNight: Math.max(0, Number(document.getElementById('hoursNight').value) || 0),
         hoursSundayDay: Math.max(0, Number(document.getElementById('hoursSundayDay').value) || 0),
-        holidayPayMode: document.getElementById('holidayPayMode').value || 'full',
+        holidayPayMode: document.getElementById('holidayPayMode').value || 'surcharge',
         hoursSundayNight: Math.max(0, Number(document.getElementById('hoursSundayNight').value) || 0),
-        extraSurchargeCop: Math.max(0, Number(document.getElementById('extraSurchargeCop').value) || 0),
+        extraSurchargeCop: Math.max(0, parseFormattedNumber(document.getElementById('extraSurchargeCop').value)),
+        nonSalariedExtraCop: Math.max(0, parseFormattedNumber(document.getElementById('nonSalariedExtraCop').value)),
         autoSync: document.getElementById('autoSyncToggle').checked,
       };
     }
@@ -1338,24 +1498,25 @@
       const sundayDaySurchargePerHour = hourlyRate * sundayDayMultiplier;
       const sundayNightSurchargePerHour = hourlyRate * (p.pctSundayNight / 100);
 
-      const nightPay = p.hoursNight * nightSurchargePerHour;
-      const sundayDayPay = p.hoursSundayDay * sundayDaySurchargePerHour;
-      const sundayNightPay = p.hoursSundayNight * sundayNightSurchargePerHour;
-      const totalSurcharges = nightPay + sundayDayPay + sundayNightPay + p.extraSurchargeCop;
+      const nightPay = Math.round(p.hoursNight * nightSurchargePerHour);
+      const sundayDayPay = Math.round(p.hoursSundayDay * sundayDaySurchargePerHour);
+      const sundayNightPay = Math.round(p.hoursSundayNight * sundayNightSurchargePerHour);
+      const totalSurcharges = Math.round(nightPay + sundayDayPay + sundayNightPay + (Number(p.extraSurchargeCop) || 0));
+      const nonSalariedExtra = round2(p.nonSalariedExtraCop || 0);
 
-      const grossPay = p.baseSalary + p.transportAllowance + p.monthlyBonus + totalSurcharges;
+      const grossPay = Math.round(p.baseSalary + p.transportAllowance + p.monthlyBonus + totalSurcharges + nonSalariedExtra);
 
       const ibc = p.baseSalary + totalSurcharges + (p.bonusInIbc ? p.monthlyBonus : 0);
-      const healthDeduction = ibc * (p.pctHealth / 100);
-      const pensionDeduction = ibc * (p.pctPension / 100);
+      const healthDeduction = Math.round(ibc * (p.pctHealth / 100));
+      const pensionDeduction = Math.round(ibc * (p.pctPension / 100));
       const totalDeductions = healthDeduction + pensionDeduction;
 
       const netSalary = Math.round(grossPay - totalDeductions);
 
-      document.getElementById('hourlyRateDisplay').textContent = formatCOP(hourlyRate);
-      document.getElementById('nightRateDisplay').textContent = `${formatCOP(nightSurchargePerHour)}/h`;
-      document.getElementById('sundayNightRateDisplay').textContent = `${formatCOP(sundayNightSurchargePerHour)}/h`;
-      document.getElementById('holidayDayRateDisplay').textContent = `${formatCOP(sundayDaySurchargePerHour)}/h`;
+      document.getElementById('hourlyRateDisplay').textContent = formatCOP(Math.round(hourlyRate));
+      document.getElementById('nightRateDisplay').textContent = `${formatCOP(Math.round(nightSurchargePerHour))}/h`;
+      document.getElementById('sundayNightRateDisplay').textContent = `${formatCOP(Math.round(sundayNightSurchargePerHour))}/h`;
+      document.getElementById('holidayDayRateDisplay').textContent = `${formatCOP(Math.round(sundayDaySurchargePerHour))}/h`;
 
       document.getElementById('badgeNightPct').textContent = `+${p.pctNight}%`;
       document.getElementById('badgeSundayDayPct').textContent = p.holidayPayMode === 'full'
@@ -1398,7 +1559,7 @@
         appState.income = netSalary;
         const incInput = document.getElementById('plannerIncomeInput');
         if (document.activeElement !== incInput) {
-          incInput.value = netSalary;
+          incInput.value = formatNumberForInput(netSalary);
         }
         updatePlannerSummaryOnly();
         updateExpensesSummaryOnly();
@@ -1409,7 +1570,7 @@
     function pushNetToPlanner(notify = false) {
       const netSalary = calculatePayroll();
       appState.income = netSalary;
-      document.getElementById('plannerIncomeInput').value = netSalary;
+      document.getElementById('plannerIncomeInput').value = formatNumberForInput(netSalary);
       updatePlannerSummaryOnly();
       updateExpensesSummaryOnly();
       persistState();
@@ -1429,7 +1590,8 @@
       document.getElementById('hoursNight').value = 0;
       document.getElementById('hoursSundayDay').value = 0;
       document.getElementById('hoursSundayNight').value = 0;
-      document.getElementById('extraSurchargeCop').value = 0;
+      document.getElementById('extraSurchargeCop').value = '0';
+      document.getElementById('nonSalariedExtraCop').value = '0';
       handlePayrollChange();
       showToast('Horas reiniciadas a 0');
     }
@@ -1465,16 +1627,35 @@
         .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
     }
 
+    function getExtraIncomeTotal() {
+      return (appState.expenses || [])
+        .filter((e) => e.fundingType === 'income')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+    }
+
+    function openQuickExtraIncome() {
+      switchTab('expenses');
+      const typeSel = document.getElementById('expFundingType');
+      if (typeSel) {
+        typeSel.value = 'income';
+        toggleExpenseLinkSelect();
+      }
+      const descEl = document.getElementById('expDesc');
+      if (descEl) {
+        descEl.focus();
+      }
+    }
+
     function computeDebtProjection(debt) {
-      const baseTotal = Math.max(0, Number(debt.totalAmount) || 0);
-      const addedCharges = getDebtAddedCharges(debt.id);
-      const effectiveTotal = baseTotal + addedCharges;
+      // El total base ya incorpora cualquier gasto registrado como aumento de deuda
+      const effectiveTotal = Math.max(0, round2(Number(debt.totalAmount) || 0));
+      const addedCharges = round2(getDebtAddedCharges(debt.id));
       const installments = Math.max(1, Math.round(Number(debt.installments) || 1));
-      const monthlyQuota = Math.max(0, Number(debt.monthlyQuota) || 0);
-      const extraPayment = Math.max(0, Number(debt.extraPayment) || 0);
-      const totalPaymentThisMonth = monthlyQuota + extraPayment;
+      const monthlyQuota = Math.max(0, round2(Number(debt.monthlyQuota) || 0));
+      const extraPayment = Math.max(0, round2(Number(debt.extraPayment) || 0));
+      const totalPaymentThisMonth = round2(monthlyQuota + extraPayment);
       const effectivePaidThisMonth = Math.min(effectiveTotal, totalPaymentThisMonth);
-      const remainingAfterMonth1 = Math.max(0, effectiveTotal - totalPaymentThisMonth);
+      const remainingAfterMonth1 = Math.max(0, round2(effectiveTotal - totalPaymentThisMonth));
       const paidPct = effectiveTotal > 0 ? Math.min(100, Math.round((effectivePaidThisMonth / effectiveTotal) * 100)) : 100;
 
       const schedule = [];
@@ -1489,13 +1670,13 @@
 
       if (remainingAfterMonth1 > 0) {
         const remainingMonths = Math.max(1, installments - 1);
-        const nextQuota = Math.round(remainingAfterMonth1 / remainingMonths);
+        const nextQuota = round2(remainingAfterMonth1 / remainingMonths);
         let runningBalance = remainingAfterMonth1;
 
         for (let m = 2; m <= remainingMonths + 1; m++) {
           const isLast = m === remainingMonths + 1;
           const pay = isLast ? runningBalance : Math.min(runningBalance, nextQuota);
-          runningBalance = Math.max(0, runningBalance - pay);
+          runningBalance = Math.max(0, round2(runningBalance - pay));
           schedule.push({
             monthIndex: m,
             label: `Mes +${m - 1} (${m}/${remainingMonths + 1})`,
@@ -1510,11 +1691,11 @@
 
       const futureMonthlyQuota =
         remainingAfterMonth1 > 0
-          ? Math.round(remainingAfterMonth1 / Math.max(1, installments - 1))
+          ? round2(remainingAfterMonth1 / Math.max(1, installments - 1))
           : 0;
 
       return {
-        baseTotal,
+        baseTotal: effectiveTotal,
         addedCharges,
         effectiveTotal,
         installments,
@@ -1531,10 +1712,11 @@
     }
 
     // =========================================================================
-    // PRESUPUESTO (SIN SLIDERS NI SALTOS DE CURSOR)
+    // PRESUPUESTO (FORMATO EN VIVO SIN SALTOS DE CURSOR)
     // =========================================================================
-    function handleManualIncomeChange() {
-      appState.income = Math.max(0, Number(document.getElementById('plannerIncomeInput').value) || 0);
+    function handleManualIncomeChange(el) {
+      const val = el ? formatLiveCurrencyInput(el) : parseFormattedNumber(document.getElementById('plannerIncomeInput').value);
+      appState.income = Math.max(0, round2(val));
       updatePlannerSummaryOnly();
       updateExpensesSummaryOnly();
       persistState();
@@ -1542,7 +1724,19 @@
 
     function updatePlannerSummaryOnly() {
       document.getElementById('plannerTitle').textContent = appState.title;
-      const income = Number(appState.income) || 0;
+      const baseIncome = Number(appState.income) || 0;
+      const extraIncome = round2(getExtraIncomeTotal());
+      const income = round2(baseIncome + extraIncome);
+
+      const extraNoteEl = document.getElementById('plannerExtraIncomeNote');
+      if (extraNoteEl) {
+        if (extraIncome > 0) {
+          extraNoteEl.classList.remove('hidden');
+          extraNoteEl.textContent = `+ ${formatCOP(extraIncome)} ingresos extra · Total mes: ${formatCOP(income)}`;
+        } else {
+          extraNoteEl.classList.add('hidden');
+        }
+      }
 
       let totalExpenses = 0;
       const catTotals = appState.categories.map((cat) => {
@@ -1641,7 +1835,7 @@
       const income = Number(appState.income) || 0;
       const incInput = document.getElementById('plannerIncomeInput');
       if (document.activeElement !== incInput) {
-        incInput.value = income;
+        incInput.value = formatNumberForInput(income);
       }
 
       const container = document.getElementById('categoriesContainer');
@@ -1703,13 +1897,11 @@
               <div class="relative">
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
                 <input
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  step="100"
-                  value="${item.value}"
+                  type="text"
+                  inputmode="decimal"
+                  value="${formatNumberForInput(item.value)}"
                   data-item-input="${item.id}"
-                  oninput="updateItemValue('${cat.id}', '${item.id}', this.value)"
+                  oninput="updateItemValue('${cat.id}', '${item.id}', this)"
                   class="w-full pl-8 pr-3.5 py-2.5 text-right text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                 />
               </div>
@@ -1745,8 +1937,11 @@
       renderExpensesModule();
     }
 
-    function updateItemValue(catId, itemId, rawVal) {
-      const val = Math.max(0, Number(rawVal) || 0);
+    function updateItemValue(catId, itemId, inputOrVal) {
+      const val = Math.max(
+        0,
+        round2(typeof inputOrVal === 'object' && inputOrVal !== null ? formatLiveCurrencyInput(inputOrVal) : parseFormattedNumber(inputOrVal))
+      );
       const cat = appState.categories.find((c) => c.id === catId);
       if (!cat) return;
       const item = cat.items.find((i) => i.id === itemId);
@@ -1759,16 +1954,16 @@
         if (debt.linkedItemId === itemId) {
           const extra = Math.max(0, Number(debt.extraPayment) || 0);
           if (val >= extra) {
-            debt.monthlyQuota = val - extra;
+            debt.monthlyQuota = round2(val - extra);
           } else {
             debt.monthlyQuota = val;
             debt.extraPayment = 0;
             const extraInput = document.querySelector(`[data-debt-extra-input="${debt.id}"]`);
-            if (extraInput && document.activeElement !== extraInput) extraInput.value = 0;
+            if (extraInput && document.activeElement !== extraInput) extraInput.value = '0';
           }
           const quotaInput = document.querySelector(`[data-debt-quota-input="${debt.id}"]`);
           if (quotaInput && document.activeElement !== quotaInput) {
-            quotaInput.value = debt.monthlyQuota;
+            quotaInput.value = formatNumberForInput(debt.monthlyQuota);
           }
           updateDebtCardMetricsOnly(debt.id);
         }
@@ -1838,7 +2033,7 @@
       if (effBadge) {
         if (proj.addedCharges > 0) {
           effBadge.classList.remove('hidden');
-          effBadge.innerHTML = `Base ${formatCOP(proj.baseTotal)} + Cargos <strong class="text-rose-700">+${formatCOP(proj.addedCharges)}</strong> = <strong class="text-slate-900">${formatCOP(proj.effectiveTotal)}</strong>`;
+          effBadge.innerHTML = `Incluye <strong class="text-rose-700">+${formatCOP(proj.addedCharges)}</strong> en cargos sumados desde Gastos este mes`;
         } else {
           effBadge.classList.add('hidden');
         }
@@ -1924,7 +2119,7 @@
                   class="w-full text-sm font-extrabold text-slate-900 bg-transparent hover:bg-slate-50 focus:bg-slate-50 px-2 py-1 -ml-2 rounded-lg border border-transparent focus:border-blue-400 focus:outline-none transition"
                 />
                 <p data-debt-effective-badge="${debt.id}" class="${proj.addedCharges > 0 ? '' : 'hidden'} text-[11px] text-slate-600 mt-0.5">
-                  Base ${formatCOP(proj.baseTotal)} + Cargos <strong class="text-rose-700">+${formatCOP(proj.addedCharges)}</strong> = <strong class="text-slate-900">${formatCOP(proj.effectiveTotal)}</strong>
+                  Incluye <strong class="text-rose-700">+${formatCOP(proj.addedCharges)}</strong> en cargos sumados desde Gastos este mes
                 </p>
               </div>
               <button type="button" onclick="deleteDebt('${debt.id}')" class="w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-400 hover:text-rose-600 rounded-xl bg-slate-50 border border-slate-200 shrink-0">✕</button>
@@ -1945,13 +2140,11 @@
               <div class="relative">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
                 <input
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  step="5000"
-                  value="${proj.baseTotal}"
+                  type="text"
+                  inputmode="decimal"
+                  value="${formatNumberForInput(proj.baseTotal)}"
                   data-debt-total-input="${debt.id}"
-                  oninput="updateDebtField('${debt.id}', 'totalAmount', this.value)"
+                  oninput="updateDebtField('${debt.id}', 'totalAmount', this)"
                   class="w-full pl-6 pr-2 py-1.5 text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500"
                 />
               </div>
@@ -1977,13 +2170,11 @@
               <div class="relative">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
                 <input
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  step="1000"
-                  value="${proj.monthlyQuota}"
+                  type="text"
+                  inputmode="decimal"
+                  value="${formatNumberForInput(proj.monthlyQuota)}"
                   data-debt-quota-input="${debt.id}"
-                  oninput="updateDebtField('${debt.id}', 'monthlyQuota', this.value)"
+                  oninput="updateDebtField('${debt.id}', 'monthlyQuota', this)"
                   class="w-full pl-6 pr-2 py-1.5 text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500"
                 />
               </div>
@@ -1994,13 +2185,11 @@
               <div class="relative">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-500">$</span>
                 <input
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  step="5000"
-                  value="${proj.extraPayment}"
+                  type="text"
+                  inputmode="decimal"
+                  value="${formatNumberForInput(proj.extraPayment)}"
                   data-debt-extra-input="${debt.id}"
-                  oninput="updateDebtField('${debt.id}', 'extraPayment', this.value)"
+                  oninput="updateDebtField('${debt.id}', 'extraPayment', this)"
                   class="w-full pl-6 pr-2 py-1.5 text-sm font-extrabold text-emerald-700 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -2062,56 +2251,60 @@
       if (!debt.linkedItemId) return;
       const linked = findItemById(debt.linkedItemId);
       if (!linked) return;
-      const totalPay = Math.max(0, (Number(debt.monthlyQuota) || 0) + (Number(debt.extraPayment) || 0));
+      const totalPay = Math.max(0, round2((Number(debt.monthlyQuota) || 0) + (Number(debt.extraPayment) || 0)));
       linked.item.value = totalPay;
       const inputEl = document.querySelector(`[data-item-input="${linked.item.id}"]`);
       if (inputEl && document.activeElement !== inputEl) {
-        inputEl.value = totalPay;
+        inputEl.value = formatNumberForInput(totalPay);
       }
       updatePlannerSummaryOnly();
     }
 
-    function updateDebtField(debtId, field, rawValue) {
+    function updateDebtField(debtId, field, rawOrEl) {
       const debt = (appState.debts || []).find((d) => d.id === debtId);
       if (!debt) return;
 
       if (field === 'name') {
-        debt.name = rawValue;
+        debt.name = rawOrEl;
         populateExpenseTargetSelects();
         persistState();
         return;
       }
 
       if (field === 'linkedItemId') {
-        debt.linkedItemId = rawValue || '';
+        debt.linkedItemId = rawOrEl || '';
         syncDebtPaymentToBudgetItem(debt);
         renderPlanner();
         persistState();
         return;
       }
 
+      const numericVal =
+        typeof rawOrEl === 'object' && rawOrEl !== null
+          ? formatLiveCurrencyInput(rawOrEl)
+          : parseFormattedNumber(rawOrEl);
+
       if (field === 'totalAmount') {
-        debt.totalAmount = Math.max(0, Number(rawValue) || 0);
-        const effTotal = debt.totalAmount + getDebtAddedCharges(debt.id);
-        debt.monthlyQuota = Math.round(effTotal / Math.max(1, debt.installments));
+        debt.totalAmount = Math.max(0, round2(numericVal));
+        debt.monthlyQuota = round2(debt.totalAmount / Math.max(1, debt.installments));
         const quotaInput = document.querySelector(`[data-debt-quota-input="${debtId}"]`);
         if (quotaInput && document.activeElement !== quotaInput) {
-          quotaInput.value = debt.monthlyQuota;
+          quotaInput.value = formatNumberForInput(debt.monthlyQuota);
         }
         syncDebtPaymentToBudgetItem(debt);
         updateDebtCardMetricsOnly(debtId);
+        populateExpenseTargetSelects();
         persistState();
         return;
       }
 
       if (field === 'installments') {
-        const inst = Math.max(1, Math.round(Number(rawValue) || 1));
+        const inst = Math.max(1, Math.round(Number(rawOrEl) || 1));
         debt.installments = inst;
-        const effTotal = Math.max(0, Number(debt.totalAmount) || 0) + getDebtAddedCharges(debt.id);
-        debt.monthlyQuota = Math.round(effTotal / inst);
+        debt.monthlyQuota = round2(Math.max(0, Number(debt.totalAmount) || 0) / inst);
         const quotaInput = document.querySelector(`[data-debt-quota-input="${debtId}"]`);
         if (quotaInput && document.activeElement !== quotaInput) {
-          quotaInput.value = debt.monthlyQuota;
+          quotaInput.value = formatNumberForInput(debt.monthlyQuota);
         }
         syncDebtPaymentToBudgetItem(debt);
         updateDebtCardMetricsOnly(debtId);
@@ -2120,7 +2313,7 @@
       }
 
       if (field === 'monthlyQuota') {
-        debt.monthlyQuota = Math.max(0, Number(rawValue) || 0);
+        debt.monthlyQuota = Math.max(0, round2(numericVal));
         syncDebtPaymentToBudgetItem(debt);
         updateDebtCardMetricsOnly(debtId);
         persistState();
@@ -2128,7 +2321,7 @@
       }
 
       if (field === 'extraPayment') {
-        debt.extraPayment = Math.max(0, Number(rawValue) || 0);
+        debt.extraPayment = Math.max(0, round2(numericVal));
         syncDebtPaymentToBudgetItem(debt);
         updateDebtCardMetricsOnly(debtId);
         persistState();
@@ -2157,17 +2350,17 @@
         debtModalContext = { mode: 'edit', debtId };
         document.getElementById('debtModalTitle').textContent = 'Editar deuda';
         document.getElementById('modalDebtName').value = debt.name;
-        document.getElementById('modalDebtTotal').value = debt.totalAmount;
+        document.getElementById('modalDebtTotal').value = formatNumberForInput(debt.totalAmount);
         document.getElementById('modalDebtInstallments').value = debt.installments || 1;
-        document.getElementById('modalDebtExtra').value = debt.extraPayment || 0;
+        document.getElementById('modalDebtExtra').value = formatNumberForInput(debt.extraPayment || 0);
         selectEl.value = debt.linkedItemId || '';
       } else {
         debtModalContext = { mode: 'add' };
         document.getElementById('debtModalTitle').textContent = 'Registrar nueva deuda';
         document.getElementById('modalDebtName').value = '';
-        document.getElementById('modalDebtTotal').value = 500000;
+        document.getElementById('modalDebtTotal').value = formatNumberForInput(500000);
         document.getElementById('modalDebtInstallments').value = 4;
-        document.getElementById('modalDebtExtra').value = 0;
+        document.getElementById('modalDebtExtra').value = '0';
         selectEl.value = '';
       }
 
@@ -2182,11 +2375,11 @@
 
     function confirmDebtModal() {
       const name = document.getElementById('modalDebtName').value.trim() || 'Deuda registrada';
-      const totalAmount = Math.max(0, Number(document.getElementById('modalDebtTotal').value) || 0);
+      const totalAmount = Math.max(0, round2(parseFormattedNumber(document.getElementById('modalDebtTotal').value)));
       const installments = Math.max(1, Math.round(Number(document.getElementById('modalDebtInstallments').value) || 1));
-      const extraPayment = Math.max(0, Number(document.getElementById('modalDebtExtra').value) || 0);
+      const extraPayment = Math.max(0, round2(parseFormattedNumber(document.getElementById('modalDebtExtra').value)));
       const linkedItemId = document.getElementById('modalDebtLinkedItem').value || '';
-      const monthlyQuota = Math.round(totalAmount / installments);
+      const monthlyQuota = round2(totalAmount / installments);
 
       if (!debtModalContext) return;
       if (!Array.isArray(appState.debts)) appState.debts = [];
@@ -2239,17 +2432,39 @@
       const budgetWrap = document.getElementById('expBudgetWrap');
       const debtWrap = document.getElementById('expDebtWrap');
       const helper = document.getElementById('expFundingHelper');
+      const descEl = document.getElementById('expDesc');
+      const submitBtn = document.getElementById('expSubmitBtn');
 
-      if (mode === 'debt') {
+      if (mode === 'income') {
+        budgetWrap.classList.add('hidden');
+        debtWrap.classList.add('hidden');
+        helper.textContent =
+          'Suma directamente a tu dinero disponible en mano y a tu saldo libre del presupuesto, sin modificar tu sueldo base de nómina.';
+        if (descEl) descEl.placeholder = 'Ej. Arreglo de compu, venta, reembolso...';
+        if (submitBtn) {
+          submitBtn.textContent = '+ Registrar ingreso extra';
+          submitBtn.className = 'w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition';
+        }
+      } else if (mode === 'debt') {
         budgetWrap.classList.add('hidden');
         debtWrap.classList.remove('hidden');
         helper.textContent =
-          'No descuenta de tu efectivo en mano: suma automáticamente este valor al total de la deuda elegida y recalcula sus cuotas.';
+          'No descuenta de tu efectivo en mano: suma automáticamente este valor al Total Base de la deuda elegida y recalcula sus cuotas.';
+        if (descEl) descEl.placeholder = 'Ej. Cuota Universidad, compra con tarjeta...';
+        if (submitBtn) {
+          submitBtn.textContent = '+ Registrar cargo a deuda';
+          submitBtn.className = 'w-full py-3 px-4 bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition';
+        }
       } else {
         budgetWrap.classList.remove('hidden');
         debtWrap.classList.add('hidden');
         helper.textContent =
           'Descuenta de tu dinero real disponible en mano y suma al consumo del rubro elegido.';
+        if (descEl) descEl.placeholder = 'Ej. Mercado, TransmiPass, break...';
+        if (submitBtn) {
+          submitBtn.textContent = '+ Registrar gasto';
+          submitBtn.className = 'w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition';
+        }
       }
     }
 
@@ -2294,18 +2509,23 @@
       const cashSpent = expenses
         .filter((e) => e.fundingType === 'cash')
         .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const extraIncome = expenses
+        .filter((e) => e.fundingType === 'income')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
       const debtAdded = expenses
         .filter((e) => e.fundingType === 'debt')
         .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
       const income = Number(appState.income) || 0;
-      const cashRemaining = income - cashSpent;
+      const cashRemaining = round2(income + extraIncome - cashSpent);
 
       const spentEl = document.getElementById('expCashSpentDisplay');
+      const extraEl = document.getElementById('expExtraIncomeDisplay');
       const remEl = document.getElementById('expCashRemainingDisplay');
       const debtEl = document.getElementById('expDebtAddedDisplay');
       const countEl = document.getElementById('expCountLabel');
 
       if (spentEl) spentEl.textContent = formatCOP(cashSpent);
+      if (extraEl) extraEl.textContent = `+${formatCOP(extraIncome)}`;
       if (remEl) {
         remEl.textContent = formatCOP(cashRemaining);
         remEl.className = `text-3xl sm:text-4xl font-extrabold mt-0.5 ${cashRemaining >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
@@ -2326,7 +2546,7 @@
       if (expenses.length === 0) {
         listEl.innerHTML = `
           <div class="text-center py-8 bg-white rounded-3xl border border-dashed border-slate-300 text-xs text-slate-500">
-            Aún no has registrado gastos este mes. Registra tus pagos arriba apenas recibas tu sueldo.
+            Aún no has registrado movimientos este mes. Registra tus gastos o ingresos extra arriba.
           </div>
         `;
         return;
@@ -2334,8 +2554,11 @@
 
       expenses.forEach((exp) => {
         const isDebt = exp.fundingType === 'debt';
+        const isIncome = exp.fundingType === 'income';
         let linkLabel = 'Gasto general en efectivo';
-        if (isDebt) {
+        if (isIncome) {
+          linkLabel = 'Ingreso extra · Sumado a tu disponible';
+        } else if (isDebt) {
           const d = (appState.debts || []).find((x) => x.id === exp.targetDebtId);
           linkLabel = d ? `Aumentó deuda: ${d.name}` : 'Aumentó deuda';
         } else if (exp.targetBudgetItemId) {
@@ -2343,23 +2566,37 @@
           linkLabel = found ? `Rubro: ${found.item.label}` : 'Rubro del presupuesto';
         }
 
+        const cardStyle = isIncome
+          ? 'bg-emerald-50/70 border-emerald-200'
+          : isDebt
+            ? 'bg-rose-50/70 border-rose-200'
+            : 'bg-white border-slate-200';
+        const badgeStyle = isIncome
+          ? 'bg-emerald-100 text-emerald-700'
+          : isDebt
+            ? 'bg-rose-100 text-rose-700'
+            : 'bg-blue-100 text-blue-700';
+        const badgeText = isIncome ? '+ Ingreso' : isDebt ? '+ Deuda' : 'Sueldo';
+        const amountStyle = isIncome
+          ? 'text-emerald-700'
+          : isDebt
+            ? 'text-rose-700'
+            : 'text-slate-900';
+        const amountPrefix = isIncome || isDebt ? '+' : '-';
+
         const row = document.createElement('div');
-        row.className = `p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs shadow-2xs ${
-          isDebt ? 'bg-rose-50/70 border-rose-200' : 'bg-white border-slate-200'
-        }`;
+        row.className = `p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs shadow-2xs ${cardStyle}`;
 
         row.innerHTML = `
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                isDebt ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'
-              }">${isDebt ? '+ Deuda' : 'Sueldo'}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeStyle}">${badgeText}</span>
               <span class="font-bold text-slate-900 truncate">${escapeHtml(exp.desc)}</span>
             </div>
             <p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(exp.date || '')} · ${escapeHtml(linkLabel)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="font-extrabold text-sm ${isDebt ? 'text-rose-700' : 'text-slate-900'}">${isDebt ? '+' : '-'}${formatCOP(exp.amount)}</span>
+            <span class="font-extrabold text-sm ${amountStyle}">${amountPrefix}${formatCOP(exp.amount)}</span>
             <button type="button" onclick="deleteRealExpense('${exp.id}')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-xl bg-slate-50 border border-slate-200 font-bold">✕</button>
           </div>
         `;
@@ -2371,7 +2608,7 @@
       event.preventDefault();
       const date = document.getElementById('expDate').value || getTodayISO();
       const desc = document.getElementById('expDesc').value.trim();
-      const amount = Math.max(0, Number(document.getElementById('expAmount').value) || 0);
+      const amount = Math.max(0, round2(parseFormattedNumber(document.getElementById('expAmount').value)));
       const fundingType = document.getElementById('expFundingType').value;
       const targetBudgetItemId = fundingType === 'cash' ? document.getElementById('expTargetBudgetItem').value : '';
       const targetDebtId = fundingType === 'debt' ? document.getElementById('expTargetDebt').value : '';
@@ -2394,13 +2631,15 @@
         fundingType,
         targetBudgetItemId,
         targetDebtId,
+        appliedToDebtBase: fundingType === 'debt',
       });
 
+      // Si aumenta una deuda, incrementa directamente el Total Base de esa deuda
       if (fundingType === 'debt' && targetDebtId) {
         const debt = (appState.debts || []).find((d) => d.id === targetDebtId);
         if (debt) {
-          const effTotal = (Number(debt.totalAmount) || 0) + getDebtAddedCharges(debt.id);
-          debt.monthlyQuota = Math.round(effTotal / Math.max(1, debt.installments));
+          debt.totalAmount = round2((Number(debt.totalAmount) || 0) + amount);
+          debt.monthlyQuota = round2(debt.totalAmount / Math.max(1, debt.installments));
           syncDebtPaymentToBudgetItem(debt);
         }
       }
@@ -2411,9 +2650,11 @@
       renderPlanner();
       persistState();
       showToast(
-        fundingType === 'debt'
-          ? `Cargo de ${formatCOP(amount)} sumado a la deuda`
-          : `Gasto de ${formatCOP(amount)} registrado`
+        fundingType === 'income'
+          ? `Ingreso extra de ${formatCOP(amount)} sumado a tu disponible`
+          : fundingType === 'debt'
+            ? `Cargo de ${formatCOP(amount)} sumado al Total Base de la deuda`
+            : `Gasto de ${formatCOP(amount)} registrado`
       );
     }
 
@@ -2421,11 +2662,14 @@
       const target = (appState.expenses || []).find((e) => e.id === expenseId);
       appState.expenses = (appState.expenses || []).filter((e) => e.id !== expenseId);
 
+      // Si era un cargo aplicado al Total Base de una deuda, lo descuenta al eliminar el movimiento
       if (target && target.fundingType === 'debt' && target.targetDebtId) {
         const debt = (appState.debts || []).find((d) => d.id === target.targetDebtId);
         if (debt) {
-          const effTotal = (Number(debt.totalAmount) || 0) + getDebtAddedCharges(debt.id);
-          debt.monthlyQuota = Math.round(effTotal / Math.max(1, debt.installments));
+          if (target.appliedToDebtBase) {
+            debt.totalAmount = Math.max(0, round2((Number(debt.totalAmount) || 0) - (Number(target.amount) || 0)));
+          }
+          debt.monthlyQuota = round2(debt.totalAmount / Math.max(1, debt.installments));
           syncDebtPaymentToBudgetItem(debt);
         }
       }
@@ -2440,9 +2684,19 @@
         showToast('No hay gastos registrados este mes', true);
         return;
       }
+      // Revertir del Total Base cualquier aumento de deuda proveniente de los gastos de este mes
+      appState.expenses.forEach((exp) => {
+        if (exp.fundingType === 'debt' && exp.targetDebtId && exp.appliedToDebtBase) {
+          const debt = (appState.debts || []).find((d) => d.id === exp.targetDebtId);
+          if (debt) {
+            debt.totalAmount = Math.max(0, round2((Number(debt.totalAmount) || 0) - (Number(exp.amount) || 0)));
+          }
+        }
+      });
+
       appState.expenses = [];
       (appState.debts || []).forEach((debt) => {
-        debt.monthlyQuota = Math.round((Number(debt.totalAmount) || 0) / Math.max(1, debt.installments));
+        debt.monthlyQuota = round2((Number(debt.totalAmount) || 0) / Math.max(1, debt.installments));
         syncDebtPaymentToBudgetItem(debt);
       });
       renderPlanner();
@@ -2489,7 +2743,7 @@
       modalContext = { mode: 'add', catId };
       document.getElementById('itemModalTitle').textContent = 'Agregar nuevo rubro';
       document.getElementById('modalItemLabel').value = '';
-      document.getElementById('modalItemValue').value = 100000;
+      document.getElementById('modalItemValue').value = formatNumberForInput(100000);
       document.getElementById('itemModal').classList.remove('hidden');
       document.getElementById('modalItemLabel').focus();
     }
@@ -2502,7 +2756,7 @@
       modalContext = { mode: 'edit', catId, itemId };
       document.getElementById('itemModalTitle').textContent = 'Editar rubro';
       document.getElementById('modalItemLabel').value = item.label;
-      document.getElementById('modalItemValue').value = item.value;
+      document.getElementById('modalItemValue').value = formatNumberForInput(item.value);
       document.getElementById('itemModal').classList.remove('hidden');
     }
 
@@ -2513,7 +2767,7 @@
 
     function confirmItemModal() {
       const label = document.getElementById('modalItemLabel').value.trim() || 'Nuevo rubro';
-      const value = Math.max(0, Number(document.getElementById('modalItemValue').value) || 0);
+      const value = Math.max(0, round2(parseFormattedNumber(document.getElementById('modalItemValue').value)));
 
       if (!modalContext) return;
       const cat = appState.categories.find((c) => c.id === modalContext.catId);
