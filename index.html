@@ -152,6 +152,35 @@
           </div>
         </div>
 
+        <!-- Disponible real restante del saldo libre (descontando gastos sin rubro y excesos en rubros) -->
+        <div class="bg-slate-800/80 rounded-2xl p-3.5 border border-slate-700/80 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Te queda libre real</span>
+              <p id="kpiFreeRemaining" class="text-2xl sm:text-3xl font-extrabold text-emerald-300 leading-tight mt-0.5">$0</p>
+              <p id="kpiFreeFormulaHint" class="text-[10px] text-slate-400 mt-0.5 leading-snug">En mano $0 − Por gastar en rubros $0</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[10px] font-semibold text-slate-400">Consumido del libre</span>
+              <span id="kpiFreeConsumedTotal" class="text-xs font-extrabold text-rose-300">$0</span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+            <div id="kpiFreeRemainingBar" style="width: 0%" class="h-full bg-emerald-400 rounded-full transition-all duration-300"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openUnallocatedExpenses()" class="text-left bg-slate-900/70 hover:bg-slate-900 px-3 py-2 rounded-xl border border-slate-700/80 transition">
+              <span class="block text-[10px] text-slate-400">Gastado sin rubro ↗</span>
+              <span id="kpiUnallocatedSpent" class="text-xs font-extrabold text-rose-300">$0</span>
+            </button>
+            <button type="button" onclick="scrollToFirstOverrunItem()" class="text-left bg-slate-900/70 hover:bg-slate-900 px-3 py-2 rounded-xl border border-slate-700/80 transition">
+              <span class="block text-[10px] text-slate-400">Exceso en rubros ↘</span>
+              <span id="kpiOverrunSpent" class="text-xs font-extrabold text-slate-400">$0</span>
+            </button>
+          </div>
+          <p id="kpiOverrunDetail" class="hidden text-[11px] text-amber-300/90 leading-snug"></p>
+        </div>
+
         <!-- Sueldo Neto Editable + Total Asignado -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-800">
           <div>
@@ -308,6 +337,7 @@
         <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
           <button type="button" data-exp-filter="all" onclick="setExpenseFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0 transition">Todos</button>
           <button type="button" data-exp-filter="cash" onclick="setExpenseFilter('cash')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">Sueldo</button>
+          <button type="button" data-exp-filter="unallocated" onclick="setExpenseFilter('unallocated')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">Sin rubro</button>
           <button type="button" data-exp-filter="debt" onclick="setExpenseFilter('debt')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">Cargos deuda</button>
           <button type="button" data-exp-filter="income" onclick="setExpenseFilter('income')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">Ingresos extra</button>
         </div>
@@ -1858,6 +1888,63 @@
         .reduce((s, e) => s + Math.max(0, round2(e.amount)), 0));
     }
 
+    // Suma los gastos pagados del sueldo que no están vinculados a ningún rubro del presupuesto
+    function getUnallocatedCashSpent() {
+      const validItemIds = new Set(getAllBudgetItemsList().map(i => i.id));
+      return round2((appState.expenses || [])
+        .filter(e => (e.fundingType === 'cash' || e.fundingType === 'debt_payment') && (!e.targetBudgetItemId || !validItemIds.has(e.targetBudgetItemId)))
+        .reduce((s, e) => s + Math.max(0, round2(e.amount)), 0));
+    }
+
+    // Calcula excesos en rubros y lo que aún falta por gastar en rubros pendientes
+    function getBudgetOverrunsInfo() {
+      let totalOverrun = 0;
+      let pendingToSpend = 0;
+      const exceededItems = [];
+      appState.categories.forEach(cat => {
+        cat.items.forEach(item => {
+          const spent = getBudgetItemSpent(item.id);
+          const planned = Math.max(0, round2(item.value));
+          if (spent > planned) {
+            const diff = round2(spent - planned);
+            totalOverrun = round2(totalOverrun + diff);
+            exceededItems.push({ id: item.id, catId: cat.id, label: item.label, overrun: diff });
+          } else {
+            pendingToSpend = round2(pendingToSpend + (planned - spent));
+          }
+        });
+      });
+      return { total: totalOverrun, pendingToSpend, items: exceededItems };
+    }
+
+    function openUnallocatedExpenses() {
+      switchTab('expenses');
+      setExpenseFilter('unallocated');
+    }
+
+    // Desplaza directamente al primer rubro excedido en el presupuesto
+    function scrollToFirstOverrunItem() {
+      const info = getBudgetOverrunsInfo();
+      if (info.items.length === 0) {
+        showToast('No tienes ningún rubro excedido este mes');
+        return;
+      }
+      const first = info.items[0];
+      const cat = appState.categories.find(c => c.id === first.catId);
+      if (cat && !cat.open) {
+        cat.open = true;
+        renderBudgetCategories();
+      }
+      setTimeout(() => {
+        const card = document.getElementById(`budget_item_card_${first.id}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-2', 'ring-amber-400');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 1800);
+        }
+      }, 60);
+    }
+
     function getMonthExtraIncome() {
       return round2((appState.expenses || [])
         .filter(e => e.fundingType === 'income')
@@ -1886,6 +1973,19 @@
       const freeRatio = totalAvailableIncome > 0 ? Math.round((freeBalance / totalAvailableIncome) * 100) : 0;
       const allocatedPct = totalAvailableIncome > 0 ? Math.round((totalBudget / totalAvailableIncome) * 100) : 0;
 
+      // Saldo libre real restante: descuenta gastos sin rubro Y excesos en rubros
+      const unallocatedSpent = getUnallocatedCashSpent();
+      const overrunInfo = getBudgetOverrunsInfo();
+      const totalConsumedFromFree = round2(unallocatedSpent + overrunInfo.total);
+      const freeRemaining = round2(freeBalance - totalConsumedFromFree);
+      const cashSpentTotal = round2((appState.expenses || [])
+        .filter(e => e.fundingType === 'cash' || e.fundingType === 'debt_payment')
+        .reduce((s, e) => s + Math.max(0, round2(e.amount)), 0));
+      const cashInHand = round2(totalAvailableIncome - cashSpentTotal);
+      const freeUsedPct = freeBalance > 0
+        ? Math.min(100, Math.max(0, Math.round((totalConsumedFromFree / freeBalance) * 100)))
+        : (totalConsumedFromFree > 0 ? 100 : 0);
+
       const kpiFree = document.getElementById('kpiFreeBalance');
       if (kpiFree) {
         kpiFree.textContent = formatCOP(freeBalance);
@@ -1893,6 +1993,58 @@
       }
       const kpiRatio = document.getElementById('kpiFreeRatio');
       if (kpiRatio) kpiRatio.textContent = freeRatio + '%';
+
+      const kpiFreeRem = document.getElementById('kpiFreeRemaining');
+      if (kpiFreeRem) {
+        kpiFreeRem.textContent = formatCOP(freeRemaining);
+        let remColor = 'text-emerald-300';
+        if (freeRemaining < 0) remColor = 'text-rose-400';
+        else if (freeBalance > 0 && (freeRemaining / freeBalance) <= 0.25) remColor = 'text-amber-300';
+        kpiFreeRem.className = 'text-2xl sm:text-3xl font-extrabold leading-tight mt-0.5 ' + remColor;
+      }
+
+      const kpiFormulaHint = document.getElementById('kpiFreeFormulaHint');
+      if (kpiFormulaHint) {
+        kpiFormulaHint.textContent = `En mano ${formatCOP(cashInHand)} − Por gastar rubros ${formatCOP(overrunInfo.pendingToSpend)}`;
+      }
+
+      const kpiConsumed = document.getElementById('kpiFreeConsumedTotal');
+      if (kpiConsumed) {
+        kpiConsumed.textContent = totalConsumedFromFree > 0 ? '-' + formatCOP(totalConsumedFromFree) : '$0';
+        kpiConsumed.className = 'text-xs font-extrabold ' + (totalConsumedFromFree > 0 ? 'text-rose-300' : 'text-slate-400');
+      }
+
+      const kpiUnalloc = document.getElementById('kpiUnallocatedSpent');
+      if (kpiUnalloc) {
+        kpiUnalloc.textContent = unallocatedSpent > 0 ? '-' + formatCOP(unallocatedSpent) : '$0';
+        kpiUnalloc.className = 'text-xs font-extrabold ' + (unallocatedSpent > 0 ? 'text-rose-300' : 'text-slate-400');
+      }
+
+      const kpiOverrun = document.getElementById('kpiOverrunSpent');
+      if (kpiOverrun) {
+        kpiOverrun.textContent = overrunInfo.total > 0 ? '-' + formatCOP(overrunInfo.total) : '$0';
+        kpiOverrun.className = 'text-xs font-extrabold ' + (overrunInfo.total > 0 ? 'text-amber-300' : 'text-slate-400');
+      }
+
+      const kpiFreeRemBar = document.getElementById('kpiFreeRemainingBar');
+      if (kpiFreeRemBar) {
+        kpiFreeRemBar.style.width = freeUsedPct + '%';
+        let barColor = 'bg-emerald-400';
+        if (freeRemaining < 0) barColor = 'bg-rose-500';
+        else if (freeUsedPct >= 75) barColor = 'bg-amber-400';
+        kpiFreeRemBar.className = 'h-full rounded-full transition-all duration-300 ' + barColor;
+      }
+
+      const overrunDetail = document.getElementById('kpiOverrunDetail');
+      if (overrunDetail) {
+        if (overrunInfo.items.length > 0) {
+          overrunDetail.classList.remove('hidden');
+          const summary = overrunInfo.items.map(it => `${it.label} (+${formatCOP(it.overrun)})`).join(' · ');
+          overrunDetail.textContent = `Excedido en: ${summary}`;
+        } else {
+          overrunDetail.classList.add('hidden');
+        }
+      }
 
       const kpiExp = document.getElementById('kpiTotalExpenses');
       if (kpiExp) kpiExp.textContent = formatCOP(totalBudget);
@@ -2018,7 +2170,7 @@
           ` : '';
 
           return `
-            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+            <div id="budget_item_card_${item.id}" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2 transition-shadow">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 space-y-1">
                   <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${escapeHtml(item.label)}</p>
@@ -2773,9 +2925,13 @@
       const countLabel = document.getElementById('expCountLabel');
       if (!list) return;
 
+      const validItemIds = new Set(getAllBudgetItemsList().map(i => i.id));
       const filtered = (appState.expenses || []).filter(e => {
         if (expenseFilter === 'all') return true;
         if (expenseFilter === 'cash') return e.fundingType === 'cash' || e.fundingType === 'debt_payment';
+        if (expenseFilter === 'unallocated') {
+          return (e.fundingType === 'cash' || e.fundingType === 'debt_payment') && (!e.targetBudgetItemId || !validItemIds.has(e.targetBudgetItemId));
+        }
         return e.fundingType === expenseFilter;
       });
 
